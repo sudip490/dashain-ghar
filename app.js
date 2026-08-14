@@ -1,0 +1,207 @@
+/* दशैं घर — player logic */
+
+let player = null;
+let playerReady = false;
+let current = 0;
+let errorStreak = 0;
+let progressTimer = null;
+
+const $ = (id) => document.getElementById(id);
+
+/* ── YouTube IFrame API ── */
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function () {
+  player = new YT.Player("yt-player", {
+    width: 320,
+    height: 180,
+    videoId: PLAYLIST[0].id,
+    playerVars: { playsinline: 1, rel: 0, controls: 1 },
+    events: {
+      onReady: () => {
+        playerReady = true;
+        player.setVolume(Number($("volume").value));
+      },
+      onStateChange: onPlayerState,
+      onError: onPlayerError,
+    },
+  });
+};
+
+function onPlayerState(e) {
+  const playing = e.data === YT.PlayerState.PLAYING;
+  if (playing) errorStreak = 0;
+  $("btn-play").textContent = playing ? "⏸" : "▶";
+  $("np-disc").classList.toggle("spin", playing);
+  document.getElementById("swing").classList.toggle("swinging", playing);
+
+  if (playing && !progressTimer) progressTimer = setInterval(updateProgress, 500);
+  if (!playing && progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+
+  if (e.data === YT.PlayerState.ENDED) next();
+}
+
+function onPlayerError() {
+  errorStreak++;
+  if (errorStreak >= PLAYLIST.length) {
+    toast("😕 कुनै गीत बज्न सकेन — playlist.js का id हरू जाँच्नुहोस्");
+    return;
+  }
+  toast("यो गीत embed हुँदैन — अर्को बजाउँदै…");
+  setTimeout(next, 1200);
+}
+
+/* ── Playback ── */
+function playTrack(i) {
+  current = (i + PLAYLIST.length) % PLAYLIST.length;
+  const t = PLAYLIST[current];
+  $("np-title").textContent = t.title;
+  $("np-artist").textContent = t.artist;
+  renderList();
+  if (playerReady) player.loadVideoById(t.id);
+}
+const next = () => playTrack(current + 1);
+const prev = () => playTrack(current - 1);
+
+function togglePlay() {
+  if (!playerReady) return;
+  const st = player.getPlayerState();
+  st === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
+}
+
+/* ── Progress / seek ── */
+function fmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function updateProgress() {
+  if (!playerReady) return;
+  const dur = player.getDuration() || 0;
+  const cur = player.getCurrentTime() || 0;
+  $("t-cur").textContent = fmt(cur);
+  $("t-dur").textContent = fmt(dur);
+  $("seek-fill").style.width = dur ? (cur / dur) * 100 + "%" : "0%";
+}
+$("seekbar").addEventListener("click", (e) => {
+  if (!playerReady) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const frac = (e.clientX - r.left) / r.width;
+  player.seekTo(frac * (player.getDuration() || 0), true);
+});
+
+/* ── Playlist drawer ── */
+function renderList() {
+  const ul = $("track-list");
+  ul.innerHTML = "";
+  PLAYLIST.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.className = i === current ? "active" : "";
+    li.innerHTML =
+      `<span class="num">${i + 1}</span>` +
+      `<span><span class="t">${t.title}</span><small>${t.artist}</small></span>`;
+    li.onclick = () => { playTrack(i); if (playerReady) player.playVideo(); };
+    ul.appendChild(li);
+  });
+}
+
+/* ── Panels ── */
+const togglePanel = (id) => $(id).classList.toggle("hidden-panel");
+
+/* ── Kite launcher 🪁 ── */
+const KITE_COLORS = [
+  ["#e14b4b", "#b23333"], ["#7b5cd6", "#5a41a8"], ["#2e9e6b", "#1f7a50"],
+  ["#f59e0b", "#d97706"], ["#3b82f6", "#1d4ed8"], ["#ec4899", "#be185d"],
+];
+function launchKite() {
+  const layer = $("kite-layer");
+  const [fill, stroke] = KITE_COLORS[Math.floor(Math.random() * KITE_COLORS.length)];
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("class", "kite-launched");
+  g.innerHTML =
+    `<path d="M0,-28 L20,0 L0,28 L-20,0 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+    `<line x1="0" y1="-28" x2="0" y2="28" stroke="${stroke}" stroke-width="1.5"/>` +
+    `<line x1="-20" y1="0" x2="20" y2="0" stroke="${stroke}" stroke-width="1.5"/>` +
+    `<path d="M0,28 q9,22 -5,40 q-10,18 4,34" fill="none" stroke="${fill}" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>`;
+  layer.appendChild(g);
+  setTimeout(() => g.remove(), 9500);
+  toast("चङ्गा चेट! 🪁");
+}
+
+/* ── Share ── */
+async function share() {
+  const data = { title: "दशैं घर", text: SITE.shareText, url: location.href };
+  if (navigator.share) {
+    try { await navigator.share(data); return; } catch (_) { /* cancelled */ }
+  } else {
+    try {
+      await navigator.clipboard.writeText(`${SITE.shareText}\n${location.href}`);
+      toast("Link copied! साथीहरूलाई पठाउनुहोस् 💌");
+    } catch (_) {
+      toast(location.href);
+    }
+  }
+}
+
+/* ── Countdown ── */
+function countdown() {
+  const el = $("countdown");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const dashami = new Date(SITE.dashamiDate + "T00:00:00");
+  const days = Math.round((dashami - today) / 86400000);
+  if (days > 0) el.textContent = `🎉 दशैं आउन ${days} दिन बाँकी`;
+  else if (days >= -10) el.textContent = "🙏 शुभ विजयादशमी!";
+  else el.textContent = "दशैं सकियो… अर्को वर्ष फेरि भेटौँला 🥲";
+}
+
+/* ── Toast ── */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* ── Entry ── */
+$("enter-btn").addEventListener("click", () => {
+  $("entry").classList.add("gone");
+  const tryPlay = () => {
+    if (playerReady) { playTrack(0); player.playVideo(); }
+    else setTimeout(tryPlay, 300);
+  };
+  tryPlay();
+});
+
+/* ── Buttons ── */
+$("btn-play").onclick = togglePlay;
+$("btn-next").onclick = next;
+$("btn-prev").onclick = prev;
+$("btn-list").onclick = () => togglePanel("drawer");
+$("btn-tv").onclick = () => togglePanel("tv");
+$("btn-kite").onclick = launchKite;
+$("btn-share").onclick = share;
+$("volume").oninput = (e) => playerReady && player.setVolume(Number(e.target.value));
+
+/* ── Keyboard ── */
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  switch (e.key) {
+    case " ": e.preventDefault(); togglePlay(); break;
+    case "ArrowRight": playerReady && player.seekTo(player.getCurrentTime() + 10, true); break;
+    case "ArrowLeft":  playerReady && player.seekTo(Math.max(0, player.getCurrentTime() - 10), true); break;
+    case "n": case "N": next(); break;
+    case "p": case "P": prev(); break;
+    case "l": case "L": togglePanel("drawer"); break;
+    case "t": case "T": togglePanel("tv"); break;
+    case "k": case "K": launchKite(); break;
+  }
+});
+
+/* ── Init ── */
+$("np-title").textContent = PLAYLIST[0].title;
+$("np-artist").textContent = PLAYLIST[0].artist;
+renderList();
+countdown();

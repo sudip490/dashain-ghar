@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>दशैं घर — the sound of Dashain</title>
+  <meta name="description" content="Malshree dhun, linge ping, kites and the songs of Dashain — a little corner of the internet that feels like mamaghar in October." />
+  <meta property="og:title" content="दशैं घर — Dashain Ghar" />
+  <meta property="og:description" content="Malshree dhun, linge ping and the songs of Dashain. Press play, close your eyes, you're home." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪁</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ SCENE ══════════════ -->
+  <div id="scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#8ec9e8"/>
+          <stop offset="55%" stop-color="#cfe6dc"/>
+          <stop offset="100%" stop-color="#ffe9b8"/>
+        </linearGradient>
+        <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9db98a"/>
+          <stop offset="100%" stop-color="#7ea36c"/>
+        </linearGradient>
+        <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7fae5f"/>
+          <stop offset="100%" stop-color="#5c8f45"/>
+        </linearGradient>
+        <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#79a854"/>
+          <stop offset="100%" stop-color="#4f7d38"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#fff3c4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- sky & sun -->
+      <rect width="1440" height="810" fill="url(#sky)"/>
+      <circle cx="1150" cy="150" r="150" fill="url(#sunGlow)"/>
+      <circle cx="1150" cy="150" r="52" fill="#ffd76e"/>
+
+      <!-- clouds -->
+      <g class="cloud cloud-a" fill="#ffffff" opacity="0.85">
+        <ellipse cx="240" cy="120" rx="70" ry="24"/>
+        <ellipse cx="300" cy="105" rx="55" ry="20"/>
+        <ellipse cx="185" cy="105" rx="40" ry="16"/>
+      </g>
+      <g class="cloud cloud-b" fill="#ffffff" opacity="0.7">
+        <ellipse cx="760" cy="80" rx="60" ry="20"/>
+        <ellipse cx="810" cy="68" rx="42" ry="15"/>
+      </g>
+
+      <!-- kites -->
+      <g id="kite-layer">
+        <g class="kite kite-a">
+          <path d="M0,-34 L24,0 L0,34 L-24,0 Z" fill="#e14b4b" stroke="#b23333" stroke-width="2"/>
+          <line x1="0" y1="-34" x2="0" y2="34" stroke="#b23333" stroke-width="1.5"/>
+          <line x1="-24" y1="0" x2="24" y2="0" stroke="#b23333" stroke-width="1.5"/>
+          <path class="kite-tail" d="M0,34 q10,26 -6,48 q-12,20 4,42" fill="none" stroke="#e14b4b" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 8"/>
+        </g>
+        <g class="kite kite-b">
+          <path d="M0,-26 L18,0 L0,26 L-18,0 Z" fill="#7b5cd6" stroke="#5a41a8" stroke-width="2"/>
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="#5a41a8" stroke-width="1.5"/>
+          <line x1="-18" y1="0" x2="18" y2="0" stroke="#5a41a8" stroke-width="1.5"/>
+          <path class="kite-tail" d="M0,26 q-9,22 5,40 q10,18 -4,34" fill="none" stroke="#7b5cd6" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>
+        </g>
+      </g>
+
+      <!-- hills -->
+      <path fill="url(#hillFar)" d="M0,470 Q180,360 400,440 T820,430 Q1050,360 1240,450 T1440,440 V810 H0 Z"/>
+      <!-- terrace lines on far hills -->
+      <g stroke="#6d9459" stroke-width="3" fill="none" opacity="0.6">
+        <path d="M60,470 Q220,410 380,462"/>
+        <path d="M30,505 Q230,445 420,498"/>
+        <path d="M900,470 Q1080,410 1260,472"/>
+        <path d="M870,505 Q1090,450 1300,505"/>
+      </g>
+      <path fill="url(#hillNear)" d="M0,560 Q260,470 560,545 T1120,540 Q1300,500 1440,555 V810 H0 Z"/>
+
+      <!-- house -->
+      <g id="house" transform="translate(1010,395)">
+        <rect x="-14" y="150" width="318" height="16" rx="4" fill="#8a6a44"/>
+        <rect x="0" y="60" width="290" height="100" fill="#f2e3c4"/>
+        <rect x="0" y="118" width="290" height="42" fill="#c96f3c"/>
+        <path d="M-26,60 L145,-16 L316,60 Z" fill="#7c4a2d"/>
+        <path d="M-26,60 L145,-16 L316,60" fill="none" stroke="#5f3722" stroke-width="6" stroke-linejoin="round"/>
+        <rect x="34"  y="78" width="42" height="34" rx="3" fill="#6d4a2c"/>
+        <rect x="214" y="78" width="42" height="34" rx="3" fill="#6d4a2c"/>
+        <g stroke="#f2e3c4" stroke-width="3">
+          <line x1="55"  y1="78" x2="55"  y2="112"/><line x1="34"  y1="95" x2="76"  y2="95"/>
+          <line x1="235" y1="78" x2="235" y2="112"/><line x1="214" y1="95" x2="256" y2="95"/>
+        </g>
+        <rect x="118" y="86" width="54" height="74" rx="4" fill="#5f3722"/>
+        <circle cx="162" cy="124" r="3.5" fill="#d9b45c"/>
+        <!-- banner -->
+        <rect x="52" y="34" width="186" height="26" rx="13" fill="#b91c1c"/>
+        <text x="145" y="53" text-anchor="middle" font-family="Mukta, sans-serif" font-size="17" font-weight="600" fill="#ffe9b8">शुभ विजयादशमी</text>
+        <!-- marigold garland along the eave -->
+        <g id="garland">
+          <path d="M-10,62 Q70,96 145,62 Q220,96 300,62" fill="none" stroke="#3c7a2f" stroke-width="3"/>
+          <g fill="#f59e0b" stroke="#d97706" stroke-width="1.5">
+            <circle cx="18" cy="72" r="7"/><circle cx="52" cy="80" r="7"/><circle cx="88" cy="83" r="7"/>
+            <circle cx="122" cy="76" r="7"/><circle cx="168" cy="76" r="7"/><circle cx="204" cy="83" r="7"/>
+            <circle cx="240" cy="80" r="7"/><circle cx="274" cy="72" r="7"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- linge ping (bamboo swing) -->
+      <g id="ping" transform="translate(430,300)">
+        <!-- A-frame bamboo poles -->
+        <g stroke="#7a8f3d" stroke-width="13" stroke-linecap="round">
+          <line x1="-150" y1="330" x2="-8" y2="0"/>
+          <line x1="150"  y1="330" x2="8"  y2="0"/>
+          <line x1="-110" y1="330" x2="4"  y2="10"/>
+          <line x1="110"  y1="330" x2="-4" y2="10"/>
+        </g>
+        <!-- bamboo joints -->
+        <g stroke="#5e7030" stroke-width="3">
+          <line x1="-96" y1="205" x2="-72" y2="205"/><line x1="72" y1="205" x2="96" y2="205"/>
+          <line x1="-124" y1="268" x2="-96" y2="268"/><line x1="96" y1="268" x2="124" y2="268"/>
+        </g>
+        <!-- lashing at the top -->
+        <circle cx="0" cy="4" r="14" fill="#c96f3c"/>
+        <!-- the swing (animated) -->
+        <g id="swing">
+          <line x1="-26" y1="8" x2="-26" y2="238" stroke="#8a5a33" stroke-width="5"/>
+          <line x1="26"  y1="8" x2="26"  y2="238" stroke="#8a5a33" stroke-width="5"/>
+          <rect x="-42" y="236" width="84" height="12" rx="5" fill="#7c4a2d"/>
+          <!-- the kid -->
+          <g id="rider">
+            <circle cx="0" cy="164" r="20" fill="#e8b27d"/>
+            <path d="M-20,160 a20,20 0 0 1 40,0 l-6,-12 a26,14 0 0 0 -28,0 Z" fill="#3b2a1a"/>
+            <rect x="-18" y="182" width="36" height="46" rx="12" fill="#d33f49"/>
+            <line x1="-14" y1="192" x2="-25" y2="150" stroke="#e8b27d" stroke-width="9" stroke-linecap="round"/>
+            <line x1="14"  y1="192" x2="25"  y2="150" stroke="#e8b27d" stroke-width="9" stroke-linecap="round"/>
+            <line x1="-10" y1="226" x2="-14" y2="270" stroke="#2f4b6e" stroke-width="11" stroke-linecap="round"/>
+            <line x1="10"  y1="226" x2="14"  y2="270" stroke="#2f4b6e" stroke-width="11" stroke-linecap="round"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- foreground meadow -->
+      <path fill="url(#meadow)" d="M0,640 Q360,590 720,628 T1440,625 V810 H0 Z"/>
+      <!-- sayapatri (marigold) flowers -->
+      <g id="flowers">
+        <g transform="translate(140,690)"><line y2="-18" stroke="#3c7a2f" stroke-width="3"/><circle cy="-24" r="9" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><circle cy="-24" r="3" fill="#b45309"/></g>
+        <g transform="translate(250,720)"><line y2="-16" stroke="#3c7a2f" stroke-width="3"/><circle cy="-22" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cy="-22" r="3" fill="#b45309"/></g>
+        <g transform="translate(700,700)"><line y2="-18" stroke="#3c7a2f" stroke-width="3"/><circle cy="-24" r="9" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><circle cy="-24" r="3" fill="#b45309"/></g>
+        <g transform="translate(860,730)"><line y2="-15" stroke="#3c7a2f" stroke-width="3"/><circle cy="-21" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cy="-21" r="3" fill="#b45309"/></g>
+        <g transform="translate(1240,700)"><line y2="-18" stroke="#3c7a2f" stroke-width="3"/><circle cy="-24" r="9" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><circle cy="-24" r="3" fill="#b45309"/></g>
+        <g transform="translate(1350,735)"><line y2="-16" stroke="#3c7a2f" stroke-width="3"/><circle cy="-22" r="8" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><circle cy="-22" r="3" fill="#b45309"/></g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header id="site-header">
+    <h1>दशैं घर</h1>
+    <p class="tagline">मामाघरको त्यो दशैं, फेरि एकपटक।</p>
+    <p id="countdown" class="countdown"></p>
+  </header>
+
+  <!-- ══════════════ ENTRY OVERLAY ══════════════ -->
+  <div id="entry" role="dialog" aria-label="Enter Dashain Ghar">
+    <div class="entry-card">
+      <div class="entry-emoji">🏡🪁</div>
+      <h2>दशैं घर</h2>
+      <p>Malshree dhun, linge ping, kites and the songs of Dashain.<br/>Press play. Close your eyes. You're home.</p>
+      <button id="enter-btn">🙏 भित्र आउनुहोस्</button>
+      <small>music plays via YouTube — free, no login</small>
+    </div>
+  </div>
+
+  <!-- ══════════════ TV (video) ══════════════ -->
+  <div id="tv" class="hidden-panel">
+    <div class="tv-frame">
+      <div id="yt-player"></div>
+      <div class="tv-legs"><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PLAYLIST DRAWER ══════════════ -->
+  <aside id="drawer" class="hidden-panel" aria-label="Playlist">
+    <h3>🎵 गीतहरू</h3>
+    <ul id="track-list"></ul>
+  </aside>
+
+  <!-- ══════════════ PLAYER BAR ══════════════ -->
+  <div id="player-bar">
+    <div class="np">
+      <div class="np-disc" id="np-disc">💿</div>
+      <div class="np-text">
+        <div id="np-title">—</div>
+        <div id="np-artist">दशैं घर</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-prev" title="Previous (P)">⏮</button>
+      <button id="btn-play" class="big" title="Play/Pause (Space)">▶</button>
+      <button id="btn-next" title="Next (N)">⏭</button>
+    </div>
+
+    <div class="seek-wrap">
+      <span id="t-cur">0:00</span>
+      <div id="seekbar"><div id="seek-fill"></div></div>
+      <span id="t-dur">0:00</span>
+    </div>
+
+    <div class="extras">
+      <input id="volume" type="range" min="0" max="100" value="80" title="Volume" />
+      <button id="btn-kite" title="Fly a kite! (K)">🪁</button>
+      <button id="btn-tv" title="Show/hide TV (T)">📺</button>
+      <button id="btn-list" title="Playlist (L)">☰</button>
+      <button id="btn-share" title="Share">📤</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="playlist.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
