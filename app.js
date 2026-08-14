@@ -36,6 +36,7 @@ function onPlayerState(e) {
   $("btn-play").textContent = playing ? "⏸" : "▶";
   $("np-disc").classList.toggle("spin", playing);
   document.getElementById("swing").classList.toggle("swinging", playing);
+  document.body.classList.toggle("playing", playing);
 
   if (playing && !progressTimer) progressTimer = setInterval(updateProgress, 500);
   if (!playing && progressTimer) { clearInterval(progressTimer); progressTimer = null; }
@@ -199,6 +200,56 @@ document.addEventListener("keydown", (e) => {
     case "k": case "K": launchKite(); break;
   }
 });
+
+/* ── Ambient animation: parallax + petals ── */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// mouse parallax — each .plx layer drifts by its data-depth, eased with lerp
+if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
+  const layers = [...document.querySelectorAll(".plx")].map((el) => ({
+    el,
+    depth: Number(el.dataset.depth) || 8,
+  }));
+  let tx = 0, ty = 0, x = 0, y = 0;
+  addEventListener("mousemove", (e) => {
+    tx = e.clientX / innerWidth - 0.5;
+    ty = e.clientY / innerHeight - 0.5;
+  });
+  (function tick() {
+    x += (tx - x) * 0.05;
+    y += (ty - y) * 0.05;
+    for (const l of layers) {
+      l.el.style.transform =
+        `translate(${(-x * l.depth).toFixed(2)}px, ${(-y * l.depth * 0.6).toFixed(2)}px)`;
+    }
+    requestAnimationFrame(tick);
+  })();
+}
+
+// falling sayapatri petals — denser while music plays
+function spawnPetal() {
+  const p = document.createElement("div");
+  p.className = "petal";
+  const size = 8 + Math.random() * 9;
+  p.style.left = Math.random() * 100 + "vw";
+  p.style.width = size + "px";
+  p.style.height = size * 0.78 + "px";
+  p.style.setProperty("--dur", (7 + Math.random() * 8).toFixed(1) + "s");
+  p.style.setProperty(
+    "--sway",
+    Math.round((35 + Math.random() * 85) * (Math.random() < 0.5 ? -1 : 1)) + "px"
+  );
+  $("petals").appendChild(p);
+  setTimeout(() => p.remove(), 16000);
+}
+if (!reduceMotion) {
+  setInterval(() => {
+    const burst = document.body.classList.contains("playing") ? 2 : 1;
+    if ($("petals").childElementCount < 42) {
+      for (let i = 0; i < burst; i++) spawnPetal();
+    }
+  }, 900);
+}
 
 /* ── Init ── */
 $("np-title").textContent = PLAYLIST[0].title;

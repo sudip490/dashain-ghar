@@ -19,8 +19,10 @@ body {
 }
 
 /* ── Scene ── */
-#scene { position: fixed; inset: 0; z-index: 0; }
-#scene svg { width: 100%; height: 100%; display: block; }
+#scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+/* svg is oversized so parallax layers never expose an edge */
+#scene svg { position: absolute; width: 106%; height: 106%; left: -3%; top: -3%; display: block; }
+.plx { will-change: transform; }
 
 /* clouds drift */
 .cloud-a { animation: drift 70s linear infinite; }
@@ -30,7 +32,7 @@ body {
   to   { transform: translateX(1500px); }
 }
 
-/* kites bob around */
+/* kites bob around (fallback keyframes) */
 .kite-a { transform-origin: center; animation: fly-a 18s ease-in-out infinite; }
 .kite-b { animation: fly-b 23s ease-in-out infinite; }
 @keyframes fly-a {
@@ -43,6 +45,29 @@ body {
   50%  { transform: translate(540px, 190px) rotate(-9deg); }
   100% { transform: translate(600px, 130px) rotate(6deg); }
 }
+
+/* kites ride real wind loops where CSS Motion Path is supported */
+@supports (offset-path: path("M0,0 L10,10")) {
+  .kite-a {
+    offset-path: path("M880,210 C990,90 1140,130 1060,230 C1000,310 900,320 840,270 C800,236 820,225 880,210");
+    offset-rotate: 0deg;
+    animation: kite-drift 30s linear infinite, kite-wobble-a 6s ease-in-out infinite;
+  }
+  .kite-b {
+    offset-path: path("M600,130 C520,200 450,170 495,105 C540,55 665,72 600,130");
+    offset-rotate: 0deg;
+    animation: kite-drift 24s linear infinite reverse, kite-wobble-b 5s ease-in-out infinite;
+  }
+  body.playing .kite-a { animation-duration: 19s, 4s; }
+  body.playing .kite-b { animation-duration: 15s, 3.2s; }
+}
+@keyframes kite-drift { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes kite-wobble-a { 0%, 100% { rotate: -8deg; } 50% { rotate: 10deg; } }
+@keyframes kite-wobble-b { 0%, 100% { rotate: 7deg; }  50% { rotate: -9deg; } }
+
+/* kite tails ripple */
+.kite-tail { animation: tail-flutter 1.1s linear infinite; }
+@keyframes tail-flutter { to { stroke-dashoffset: -18; } }
 
 /* launched kite (from the 🪁 button) */
 .kite-launched { animation: launch 9s ease-in forwards; }
@@ -68,6 +93,83 @@ body {
   50%      { transform: rotate(-16deg); }
 }
 
+/* the kid leans into the swing while music plays */
+#rider { transform-box: fill-box; transform-origin: 50% 20%; }
+#swing.swinging #rider { animation: rider-kick 2.6s ease-in-out infinite; }
+@keyframes rider-kick {
+  0%, 100% { transform: rotate(7deg); }
+  50%      { transform: rotate(-7deg); }
+}
+
+/* ── Sun ── */
+.sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-pulse 6s ease-in-out infinite; }
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.14); opacity: 0.75; }
+}
+#sun-rays { transform-box: fill-box; transform-origin: center; opacity: 0.55; animation: rays-spin 80s linear infinite; }
+@keyframes rays-spin { to { transform: rotate(360deg); } }
+
+/* ── Birds ── */
+.flock { animation: fly-across 38s linear infinite; animation-delay: 4s; }
+.flock-b { animation-duration: 52s; animation-delay: 18s; }
+@keyframes fly-across {
+  from { transform: translateX(0); }
+  to   { transform: translateX(1620px); }
+}
+.bird { transform-box: fill-box; transform-origin: center; animation: flap 0.8s ease-in-out infinite; }
+.bird:nth-child(2) { animation-delay: 0.15s; }
+.bird:nth-child(3) { animation-delay: 0.3s; }
+@keyframes flap {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.35); }
+}
+
+/* ── Chimney smoke ── */
+.smoke {
+  transform-box: fill-box; transform-origin: center;
+  opacity: 0;
+  animation: smoke-rise 6s ease-out infinite;
+}
+.smoke.s2 { animation-delay: 2s; }
+.smoke.s3 { animation-delay: 4s; }
+@keyframes smoke-rise {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  15%  { opacity: 0.55; }
+  100% { transform: translate(16px, -72px) scale(1.7); opacity: 0; }
+}
+
+/* ── Flowers sway in the breeze ── */
+.flower { transform-box: fill-box; transform-origin: 50% 100%; animation: flower-sway 4.2s ease-in-out infinite; }
+#flowers > g:nth-child(2) .flower { animation-delay: 0.6s; }
+#flowers > g:nth-child(3) .flower { animation-delay: 1.4s; }
+#flowers > g:nth-child(4) .flower { animation-delay: 0.9s; }
+#flowers > g:nth-child(5) .flower { animation-delay: 2s; }
+#flowers > g:nth-child(6) .flower { animation-delay: 0.3s; }
+body.playing .flower { animation-duration: 1.9s; }
+@keyframes flower-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+/* ── Falling marigold petals ── */
+#petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.petal {
+  position: absolute; top: -24px;
+  border-radius: 62% 38% 55% 45% / 48% 60% 40% 58%;
+  background: radial-gradient(circle at 35% 35%, #fbbf24, #f59e0b 60%, #d97706);
+  box-shadow: 0 0 4px rgba(217, 119, 6, 0.35);
+  will-change: transform;
+  animation: petal-fall var(--dur, 9s) linear forwards;
+}
+@keyframes petal-fall {
+  0%   { transform: translate(0, -4vh) rotate(0deg); opacity: 1; }
+  30%  { transform: translate(var(--sway, 50px), 28vh) rotate(150deg); }
+  60%  { transform: translate(calc(var(--sway, 50px) * -0.6), 60vh) rotate(300deg); }
+  95%  { opacity: 1; }
+  100% { transform: translate(var(--sway, 50px), 106vh) rotate(460deg); opacity: 0; }
+}
+
 /* ── Header ── */
 #site-header {
   position: fixed; top: 22px; left: 26px; z-index: 5;
@@ -77,6 +179,10 @@ body {
   padding: 14px 22px 12px;
   box-shadow: 0 6px 24px rgba(61, 43, 31, 0.25);
   max-width: min(400px, calc(100vw - 52px));
+  animation: pop-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-26px) scale(0.94); }
 }
 #site-header h1 {
   font-size: 2rem; font-weight: 800; color: var(--tika); line-height: 1.1;
@@ -108,8 +214,16 @@ body {
   max-width: 480px;
   margin: 20px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  animation: card-in 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
-.entry-emoji { font-size: 3rem; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(34px) scale(0.92); }
+}
+.entry-emoji { font-size: 3rem; display: inline-block; animation: emoji-bob 2.6s ease-in-out infinite; }
+@keyframes emoji-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-9px) rotate(3deg); }
+}
 .entry-card h2 { color: var(--tika); font-size: 2.6rem; font-weight: 800; margin: 6px 0; }
 .entry-card p { font-size: 1.05rem; margin-bottom: 22px; }
 #enter-btn {
@@ -135,6 +249,11 @@ body {
   border-radius: 20px;
   padding: 12px 18px;
   box-shadow: 0 10px 30px rgba(61, 43, 31, 0.35);
+  animation: rise-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.4s both;
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(46px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 .np { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1.2; }
 .np-disc { font-size: 1.7rem; }
@@ -233,6 +352,16 @@ body {
   max-width: calc(100vw - 40px);
 }
 #toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #petals { display: none; }
+}
 
 /* ── Small screens ── */
 @media (max-width: 720px) {
