@@ -9,9 +9,9 @@
 // ─────────────────────────────────────────────────────────────
 
 const SITE = {
-  // Bijaya Dashami date for the countdown (approx — verify with the
-  // official Nepali patro and adjust each year).
-  dashamiDate: "2026-10-20",
+  // Bijaya Dashami (tika day) — Kartik 4, 2083 BS. Verify with the
+  // official Nepali patro and adjust each year.
+  dashamiDate: "2026-10-21",
   shareText:
     "दशैं घर — malshree dhun, ping, and the songs of Dashain, all in one place 🪁",
 };

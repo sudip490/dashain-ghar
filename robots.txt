@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dashain-ghar.vercel.app/sitemap.xml

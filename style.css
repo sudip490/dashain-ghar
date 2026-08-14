@@ -334,6 +334,8 @@ body.playing .flower { animation-duration: 1.9s; }
   color: transparent; -webkit-text-stroke: 4px var(--tika);
 }
 #big-days-label { font-size: clamp(1.5rem, 4vw, 3rem); font-weight: 800; color: var(--marigold); }
+.dates-line { margin-top: 26px; font-size: 1.02rem; opacity: 0.75; line-height: 1.7; }
+.dates-line strong { color: var(--tika); }
 
 /* footer */
 #site-footer {
