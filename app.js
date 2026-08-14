@@ -105,6 +105,29 @@ function renderList() {
     li.onclick = () => { playTrack(i); if (playerReady) player.playVideo(); };
     ul.appendChild(li);
   });
+  syncRows();
+}
+
+/* ── Songs section (editorial rows) ── */
+function buildRows() {
+  const ol = $("song-rows");
+  if (!ol) return;
+  ol.innerHTML = "";
+  PLAYLIST.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.innerHTML =
+      `<span class="row-num">${String(i + 1).padStart(2, "0")}</span>` +
+      `<span class="row-title">${t.title}</span>` +
+      `<span class="row-artist">${t.artist}</span>` +
+      `<span class="row-play">▶</span>`;
+    li.onclick = () => { playTrack(i); if (playerReady) player.playVideo(); };
+    ol.appendChild(li);
+  });
+}
+function syncRows() {
+  const ol = $("song-rows");
+  if (!ol) return;
+  [...ol.children].forEach((li, i) => li.classList.toggle("active", i === current));
 }
 
 /* ── Panels ── */
@@ -154,6 +177,13 @@ function countdown() {
   if (days > 0) el.textContent = `🎉 दशैं आउन ${days} दिन बाँकी`;
   else if (days >= -10) el.textContent = "🙏 शुभ विजयादशमी!";
   else el.textContent = "दशैं सकियो… अर्को वर्ष फेरि भेटौँला 🥲";
+
+  const num = $("big-days-num"), label = $("big-days-label");
+  if (num) {
+    if (days > 0) { num.textContent = days; label.textContent = "दिन बाँकी"; }
+    else if (days >= -10) { num.textContent = "🙏"; label.textContent = "शुभ विजयादशमी!"; }
+    else { num.textContent = "365"; label.textContent = "दिन जति… अर्को वर्ष 🥲"; }
+  }
 }
 
 /* ── Toast ── */
@@ -200,6 +230,23 @@ document.addEventListener("keydown", (e) => {
     case "k": case "K": launchKite(); break;
   }
 });
+
+/* ── Viral-site chrome: progress bar, scroll reveals, nav ── */
+addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  $("progress").style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+}, { passive: true });
+
+const io = new IntersectionObserver(
+  (entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }),
+  { threshold: 0.15 }
+);
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+$("nav-share").onclick = () => share();
 
 /* ── Ambient animation: parallax + petals ── */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -254,5 +301,6 @@ if (!reduceMotion) {
 /* ── Init ── */
 $("np-title").textContent = PLAYLIST[0].title;
 $("np-artist").textContent = PLAYLIST[0].artist;
+buildRows();
 renderList();
 countdown();

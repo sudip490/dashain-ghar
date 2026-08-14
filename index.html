@@ -15,7 +15,22 @@
 </head>
 <body>
 
-  <!-- ══════════════ SCENE ══════════════ -->
+  <!-- scroll progress -->
+  <div id="progress" aria-hidden="true"></div>
+
+  <!-- ══════════════ NAV ══════════════ -->
+  <nav id="topnav">
+    <a class="brand" href="#hero">दशैं घर</a>
+    <div class="nav-links">
+      <a href="#songs">गीतहरू</a>
+      <a href="#about">दशैं भनेको</a>
+      <a href="#days">कति बाँकी?</a>
+    </div>
+    <button id="nav-share" title="Share">📤 share</button>
+  </nav>
+
+  <!-- ══════════════ HERO ══════════════ -->
+  <section id="hero">
   <div id="scene" aria-hidden="true">
     <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice">
       <defs>
@@ -206,24 +221,93 @@
     </svg>
   </div>
 
+    <div class="hero-inner">
+      <h1 class="display"><span class="fill">दशैं</span><br/><span class="outline">घर</span></h1>
+      <p class="tagline">मामाघरको त्यो दशैं, फेरि एकपटक।</p>
+      <p id="countdown" class="countdown"></p>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">scroll<span>↓</span></div>
+  </section>
+
+  <!-- ══════════════ MARQUEE ══════════════ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>शुभ विजयादशमी ✦ मालश्री धुन ✦ चङ्गा चेट 🪁 ✦ लिङ्गे पिङ ✦ टीका–जमरा ✦ मामाघर ✦ दक्षिणा 💸 ✦&nbsp;</span>
+      <span>शुभ विजयादशमी ✦ मालश्री धुन ✦ चङ्गा चेट 🪁 ✦ लिङ्गे पिङ ✦ टीका–जमरा ✦ मामाघर ✦ दक्षिणा 💸 ✦&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ══════════════ SONGS ══════════════ -->
+  <section id="songs" class="page-sec">
+    <header class="sec-head reveal">
+      <span class="sec-num">01</span>
+      <h2>गीतहरू</h2>
+      <p>थिच्नुहोस्, बज्छ। दशैंको साउन्डट्र्याक।</p>
+    </header>
+    <ol id="song-rows" class="reveal"></ol>
+  </section>
+
+  <!-- ══════════════ ABOUT ══════════════ -->
+  <section id="about" class="page-sec">
+    <header class="sec-head reveal">
+      <span class="sec-num">02</span>
+      <h2>दशैं भनेको…</h2>
+      <p>घर फर्किने बहाना।</p>
+    </header>
+    <div class="cards">
+      <article class="card reveal">
+        <div class="card-emoji">🪁</div>
+        <h3>चङ्गा चेट</h3>
+        <p>छतबाट छतसम्म, आकाशभरि रङ। धागोमा माझा, आँखामा घाम — र त्यो एउटै चिच्याहट: चेट!</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-emoji">🎠</div>
+        <h3>लिङ्गे पिङ</h3>
+        <p>बाँसको पिङ, आकाश छुने डर र मजा एकैपटक। वर्षमा एकचोटि भुइँ छोड्नुपर्छ भन्छन्।</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-emoji">🌼</div>
+        <h3>टीका–जमरा</h3>
+        <p>निधारभरि रातो टीका, कानमा जमरा, हातमा दक्षिणा — र ठूलाबाट आशीर्वाद। यही हो दशैं।</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════ COUNTDOWN ══════════════ -->
+  <section id="days" class="page-sec">
+    <header class="sec-head reveal">
+      <span class="sec-num">03</span>
+      <h2>कति बाँकी?</h2>
+    </header>
+    <div class="big-days reveal">
+      <span id="big-days-num">—</span>
+      <span id="big-days-label">दिन</span>
+    </div>
+  </section>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  <footer id="site-footer">
+    <p class="foot-big">फेरि भेटौँला 👋</p>
+    <p class="foot-small">दशैं घर — made with ❤️ · <a href="https://github.com/sudip490/dashain-ghar" target="_blank" rel="noopener">github</a></p>
+  </footer>
+
   <!-- falling marigold petals -->
   <div id="petals" aria-hidden="true"></div>
-
-  <!-- ══════════════ HEADER ══════════════ -->
-  <header id="site-header">
-    <h1>दशैं घर</h1>
-    <p class="tagline">मामाघरको त्यो दशैं, फेरि एकपटक।</p>
-    <p id="countdown" class="countdown"></p>
-  </header>
 
   <!-- ══════════════ ENTRY OVERLAY ══════════════ -->
   <div id="entry" role="dialog" aria-label="Enter Dashain Ghar">
     <div class="entry-card">
-      <div class="entry-emoji">🏡🪁</div>
-      <h2>दशैं घर</h2>
+      <div class="entry-emoji">🪁</div>
+      <h2><span class="fill">दशैं</span> <span class="outline">घर</span></h2>
       <p>Malshree dhun, linge ping, kites and the songs of Dashain.<br/>Press play. Close your eyes. You're home.</p>
-      <button id="enter-btn">🙏 भित्र आउनुहोस्</button>
+      <button id="enter-btn">🔊 भित्र आउनुहोस्</button>
       <small>music plays via YouTube — free, no login</small>
+    </div>
+    <div class="entry-marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>enter with sound ✦ enter with sound ✦ enter with sound ✦ enter with sound ✦&nbsp;</span>
+        <span>enter with sound ✦ enter with sound ✦ enter with sound ✦ enter with sound ✦&nbsp;</span>
+      </div>
     </div>
   </div>
 
@@ -273,6 +357,9 @@
   </div>
 
   <div id="toast"></div>
+
+  <!-- film grain -->
+  <div id="grain" aria-hidden="true"></div>
 
   <script src="playlist.js"></script>
   <script src="app.js"></script>
