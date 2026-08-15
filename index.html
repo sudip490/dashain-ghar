@@ -102,6 +102,7 @@
       <a href="#about">दशैं भनेको</a>
       <a href="#days">कति बाँकी?</a>
       <a href="#wishes">शुभकामना</a>
+      <a href="#card">कार्ड</a>
     </div>
     <span id="live" class="live" hidden>
       <i class="live-dot" aria-hidden="true"></i><b id="live-n">–</b>&nbsp;<span id="live-label">online</span>
@@ -528,6 +529,24 @@
       <button type="submit">उडाउनुस् 🪁</button>
     </form>
     <ul id="wish-list" class="reveal"></ul>
+  </section>
+
+  <!-- ══════════════ CARD MAKER ══════════════ -->
+  <section id="card" class="page-sec">
+    <header class="sec-head reveal">
+      <span class="sec-num">05</span>
+      <h2>शुभकामना कार्ड</h2>
+      <p>आफ्नो नाम राख्नुहोस्, कार्ड बन्छ — साथी र परिवारलाई पठाउनुहोस्।</p>
+    </header>
+    <div class="card-maker reveal">
+      <div class="card-controls">
+        <input id="card-name" maxlength="30" placeholder="तपाईंको नाम" />
+        <label class="card-check"><input type="checkbox" id="card-family" checked /> परिवारको तर्फबाट</label>
+        <button id="card-download">⬇ Download</button>
+        <button id="card-share">📤 Share</button>
+      </div>
+      <canvas id="card-canvas" width="1200" height="630" aria-label="शुभ विजयादशमी greeting card preview"></canvas>
+    </div>
   </section>
 
   <!-- ══════════════ FOOTER ══════════════ -->

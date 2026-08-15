@@ -618,6 +618,127 @@ $("wish-form").addEventListener("submit", async (e) => {
 loadWishes();
 setInterval(() => { if (!document.hidden) loadWishes(); }, 120000);
 
+/* ── Greeting card maker ─────────────────────────────────────────────
+   Draws the dusk scene onto a 1200x630 canvas with the visitor's name,
+   entirely client-side. Redrawn on every keystroke; Mukta is awaited
+   once so the first paint isn't in a fallback font. */
+const cardCanvas = $("card-canvas");
+
+function drawCard(name, family) {
+  const x = cardCanvas.getContext("2d");
+  const W = 1200, H = 630;
+
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#3b4a7a"); sky.addColorStop(0.38, "#7c5a8a");
+  sky.addColorStop(0.66, "#d4735a"); sky.addColorStop(1, "#ffb26a");
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+
+  x.fillStyle = "#ffeedd";
+  for (const [sx, sy, r] of [[140,80,3],[420,52,2],[700,90,2.5],[1080,60,2],[260,130,1.8],[920,110,2]]) {
+    x.beginPath(); x.arc(sx, sy, r, 0, 7); x.fill();
+  }
+  // crescent
+  x.fillStyle = "#ffe9c9";
+  x.beginPath(); x.arc(1030, 110, 26, 0, 7); x.fill();
+  x.fillStyle = "#6b5583";
+  x.beginPath(); x.arc(1041, 102, 24, 0, 7); x.fill();
+
+  x.fillStyle = "#6e6489";
+  for (const [a, apex, b] of [[-40,[160,180],360],[240,[470,140],700],[580,[800,190],1020],[900,[1110,160],1320]]) {
+    x.beginPath(); x.moveTo(a, 380); x.lineTo(apex[0], apex[1]); x.lineTo(b, 380); x.closePath(); x.fill();
+  }
+  x.fillStyle = "#ffd9c4";
+  for (const [px, py] of [[160,180],[470,140],[800,190],[1110,160]]) {
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + 46, py + 48);
+    x.lineTo(px + 20, py + 52); x.lineTo(px, py + 30);
+    x.lineTo(px - 20, py + 54); x.lineTo(px - 44, py + 46); x.closePath(); x.fill();
+  }
+
+  const glow = x.createRadialGradient(905, 352, 10, 905, 352, 150);
+  glow.addColorStop(0, "rgba(255,209,138,0.9)"); glow.addColorStop(1, "rgba(255,209,138,0)");
+  x.fillStyle = glow; x.fillRect(755, 202, 300, 300);
+  x.fillStyle = "#ff9e4a"; x.beginPath(); x.arc(905, 352, 48, 0, 7); x.fill();
+
+  for (const [d, col] of [
+    ["M0,400 Q200,340 400,384 Q610,428 820,376 Q1020,340 1200,386 L1200,630 L0,630 Z", "#6d7550"],
+    ["M0,470 Q260,408 520,456 Q780,504 1040,450 Q1140,432 1200,458 L1200,630 L0,630 Z", "#42552d"],
+    ["M0,540 Q300,505 600,528 Q900,551 1200,522 L1200,630 L0,630 Z", "#33491f"],
+  ]) {
+    x.fillStyle = col; x.fill(new Path2D(d));
+  }
+
+  // kite
+  x.save(); x.translate(830, 300);
+  x.fillStyle = "#c23a44"; x.strokeStyle = "#8e2531"; x.lineWidth = 4;
+  x.beginPath(); x.moveTo(0, -58); x.lineTo(36, 0); x.lineTo(0, 58); x.lineTo(-36, 0);
+  x.closePath(); x.fill(); x.stroke();
+  x.lineWidth = 3;
+  x.beginPath(); x.moveTo(0, -58); x.lineTo(0, 58); x.moveTo(-36, 0); x.lineTo(36, 0); x.stroke();
+  x.strokeStyle = "#c23a44"; x.lineWidth = 5; x.setLineDash([14, 11]);
+  x.beginPath(); x.moveTo(0, 58); x.quadraticCurveTo(16, 98, -9, 130);
+  x.quadraticCurveTo(-27, 160, 7, 192); x.stroke();
+  x.restore();
+
+  x.fillStyle = "#fff3dc";
+  x.font = "800 118px Mukta, sans-serif";
+  x.fillText("शुभ विजयादशमी", 70, 300);
+  x.font = "600 40px Mukta, sans-serif";
+  x.fillStyle = "#ffe2b8";
+  x.fillText("२०८३ — दशैंको हार्दिक मंगलमय शुभकामना", 72, 366);
+
+  if (name) {
+    x.font = "700 44px Mukta, sans-serif";
+    x.fillStyle = "#fff3dc";
+    const who = family ? name + " र परिवारको तर्फबाट" : name + "को तर्फबाट";
+    x.fillText(who, 72, 480);
+  }
+
+  x.font = "700 26px Mukta, sans-serif";
+  x.fillStyle = "rgba(255,226,184,0.85)";
+  x.fillText("dashain-ghar.vercel.app  🪁", 72, 576);
+  x.fillStyle = "#ff9e4a"; x.fillRect(66, 592, 380, 6);
+}
+
+function redrawCard() {
+  drawCard($("card-name").value.trim(), $("card-family").checked);
+}
+
+/* Draw once the Devanagari face is really loaded, and again on changes. */
+document.fonts.load('800 118px Mukta', "दशैं").then(redrawCard).catch(redrawCard);
+$("card-name").addEventListener("input", redrawCard);
+$("card-family").addEventListener("change", redrawCard);
+
+function cardBlob() {
+  return new Promise((resolve) => cardCanvas.toBlob(resolve, "image/png"));
+}
+
+$("card-download").onclick = async () => {
+  const blob = await cardBlob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "subha-bijaya-dashami.png";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("कार्ड सेभ भयो! 🎉");
+};
+
+$("card-share").onclick = async () => {
+  const blob = await cardBlob();
+  const file = new File([blob], "subha-bijaya-dashami.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: "शुभ विजयादशमी",
+        text: SITE.shareText,
+      });
+      return;
+    } catch (_) { /* cancelled */ }
+  } else {
+    $("card-download").onclick();
+  }
+};
+
 /* ── Viral-site chrome: progress bar, scroll reveals, nav ── */
 addEventListener("scroll", () => {
   const h = document.documentElement;
