@@ -1181,3 +1181,16 @@ body[data-sky="night"] #scene::before {
   #card-download, #card-share { flex: 1 1 40%; }
   .sec-head p { font-size: 0.95rem; }
 }
+
+/* ── Footer share nudge ── */
+.foot-notice { margin-top: 26px; font-size: 1.05rem; opacity: 0.85; }
+#foot-share {
+  font-family: inherit; font-size: 1.05rem; font-weight: 700;
+  margin-top: 14px;
+  background: var(--marigold); color: #3d2b1f;
+  border: none; border-radius: 999px; padding: 13px 30px; cursor: pointer;
+  box-shadow: 0 5px 0 #b45309;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+#foot-share:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #b45309; }
+#foot-share:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }

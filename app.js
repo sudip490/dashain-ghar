@@ -755,6 +755,7 @@ const io = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 $("nav-share").onclick = () => share();
+$("foot-share").onclick = () => share();
 
 /* ── Ambient animation: parallax + petals ── */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
