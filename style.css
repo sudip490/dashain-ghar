@@ -97,9 +97,9 @@ body {
 .plx { will-change: transform; }
 
 /* clouds drift */
-.cloud-a { animation: drift 70s linear infinite; }
-.cloud-b { animation: drift 95s linear infinite reverse; }
-.cloud-c { animation: drift 120s linear infinite; animation-delay: -40s; }
+.cloud-a { animation: drift 71s linear infinite; }
+.cloud-b { animation: drift 97s linear infinite reverse; }
+.cloud-c { animation: drift 127s linear infinite; animation-delay: -40s; }
 @keyframes drift {
   from { transform: translateX(-220px); }
   to   { transform: translateX(1500px); }
@@ -139,7 +139,7 @@ body {
 @keyframes kite-wobble-b { 0%, 100% { rotate: 7deg; }  50% { rotate: -9deg; } }
 
 /* kite tails ripple */
-.kite-tail { animation: tail-flutter 1.1s linear infinite; }
+.kite-tail { animation: tail-flutter 1.13s linear infinite; }
 @keyframes tail-flutter { to { stroke-dashoffset: -18; } }
 
 /* launched kite (from the 🪁 button) */
@@ -215,22 +215,22 @@ body {
 @keyframes stride-b { 0%, 100% { rotate: -24deg; } 50% { rotate: 24deg; } }
 
 /* ── Sun ── */
-.sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-pulse 6s ease-in-out infinite; }
+.sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-pulse 7.3s ease-in-out infinite; }
 @keyframes sun-pulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50%      { transform: scale(1.14); opacity: 0.75; }
 }
-#sun-rays { transform-box: fill-box; transform-origin: center; opacity: 0.55; animation: rays-spin 80s linear infinite; }
+#sun-rays { transform-box: fill-box; transform-origin: center; opacity: 0.55; animation: rays-spin 97s linear infinite; }
 @keyframes rays-spin { to { transform: rotate(360deg); } }
 
 /* ── Birds ── */
-.flock { animation: fly-across 38s linear infinite; animation-delay: 4s; }
-.flock-b { animation-duration: 52s; animation-delay: 18s; }
+.flock { animation: fly-across 41s linear infinite; animation-delay: 4s; }
+.flock-b { animation-duration: 59s; animation-delay: 18s; }
 @keyframes fly-across {
   from { transform: translateX(0); }
   to   { transform: translateX(1620px); }
 }
-.bird { transform-box: fill-box; transform-origin: center; animation: flap 0.8s ease-in-out infinite; }
+.bird { transform-box: fill-box; transform-origin: center; animation: flap 0.83s ease-in-out infinite; }
 .bird:nth-child(2) { animation-delay: 0.15s; }
 .bird:nth-child(3) { animation-delay: 0.3s; }
 @keyframes flap {
@@ -242,22 +242,39 @@ body {
 .smoke {
   transform-box: fill-box; transform-origin: center;
   opacity: 0;
-  animation: smoke-rise 6s ease-out infinite;
+  animation: smoke-rise 6.7s ease-out infinite;
 }
-.smoke.s2 { animation-delay: 2s; }
-.smoke.s3 { animation-delay: 4s; }
+.smoke.s2 { animation-delay: -2.2s; }
+.smoke.s3 { animation-delay: -4.5s; }
 @keyframes smoke-rise {
   0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
   15%  { opacity: 0.55; }
   100% { transform: translate(16px, -72px) scale(1.7); opacity: 0; }
 }
 
-/* ── Flowers sway in the breeze (delays are stamped inline per stem) ── */
-.flower { transform-box: fill-box; transform-origin: 50% 100%; animation: flower-sway 4.2s ease-in-out infinite; }
-body.playing .flower { animation-duration: 1.9s; }
-@keyframes flower-sway {
-  0%, 100% { transform: rotate(-5deg); }
-  50%      { transform: rotate(5deg); }
+/* ── Wind ──
+   Two animations per stem, and they compose rather than fight: one drives
+   `transform` (the slow gust that bends everything over), the other drives
+   the independent `rotate` property (a quick flutter). Sum of two periods
+   that don't divide into each other means the motion never visibly loops.
+   Gust delays are stamped inline from each stem's x, so a gust travels
+   across the field left to right instead of hitting it all at once. */
+.flower, .grass {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: gust-bend 11.3s cubic-bezier(0.36, 0, 0.25, 1) infinite,
+             leaf-flutter 2.27s ease-in-out infinite;
+}
+@keyframes gust-bend {
+  0%, 100% { transform: rotate(-1.5deg) skewX(0deg); }
+  38%      { transform: rotate(10deg)   skewX(-3deg); }
+  60%      { transform: rotate(6deg)    skewX(-1.5deg); }
+}
+@keyframes leaf-flutter {
+  0%, 100% { rotate: -3deg; }
+  50%      { rotate: 3deg; }
+}
+body.playing .flower, body.playing .grass {
+  animation-duration: 6.7s, 1.31s;
 }
 
 /* ── Village life ── */
@@ -265,49 +282,84 @@ body.playing .flower { animation-duration: 1.9s; }
    ripple travels along the rope instead of the whole line flapping. */
 .flag {
   transform-box: fill-box; transform-origin: 50% 0;
-  animation: flag-flutter 1.7s ease-in-out infinite;
+  animation: flag-flutter 1.63s ease-in-out infinite,
+             flag-gust 11.3s cubic-bezier(0.36, 0, 0.25, 1) infinite;
 }
 @keyframes flag-flutter {
-  0%, 100% { transform: skewX(0deg)  scaleX(1); }
-  35%      { transform: skewX(-11deg) scaleX(0.9); }
-  70%      { transform: skewX(9deg)   scaleX(0.96); }
+  0%, 100% { transform: skewX(0deg)   scaleX(1); }
+  35%      { transform: skewX(-13deg) scaleX(0.88); }
+  70%      { transform: skewX(10deg)  scaleX(0.96); }
+}
+/* Same 11.3s clock as the grass, so the whole valley gusts together. */
+@keyframes flag-gust {
+  0%, 100% { rotate: 0deg; }
+  38%      { rotate: 13deg; }
+  60%      { rotate: 8deg; }
 }
 
-.shimmer { animation: shimmer-slide 3.6s ease-in-out infinite; }
-@keyframes shimmer-slide {
-  0%, 100% { opacity: 0; transform: translateX(0); }
-  50%      { opacity: 0.7; transform: translateX(26px); }
+/* River: two ripple sheets at different speeds, plus glints that catch the
+   sun. Water never moves at one speed, so neither does this. */
+.current { animation: drift-water 9.3s linear infinite; }
+.current-b { animation: drift-water 14.7s linear infinite reverse; }
+@keyframes drift-water {
+  from { transform: translateX(0); }
+  to   { transform: translateX(112px); }
+}
+.glint { animation: glint 5.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: scaleX(0.4); }
+  8%       { opacity: 0.85; transform: scaleX(1); }
+  22%      { opacity: 0; transform: scaleX(0.5); }
 }
 
-#buffalo-head { transform-box: fill-box; transform-origin: 20% 60%; animation: graze 7s ease-in-out infinite; }
+/* Sun shafts breathe slowly and independently. */
+.shaft {
+  transform-box: fill-box; transform-origin: 50% 0;
+  animation: shaft-breathe 13.1s ease-in-out infinite;
+}
+@keyframes shaft-breathe {
+  0%, 100% { opacity: 0.25; transform: scaleX(0.92); }
+  50%      { opacity: 0.7;  transform: scaleX(1.08); }
+}
+
+/* Cloud shadows crawl the hillside, slower than the clouds themselves
+   because they're cast further away. */
+.cshadow { animation: shadow-crawl 96s linear infinite; }
+@keyframes shadow-crawl {
+  from { transform: translateX(-260px); }
+  to   { transform: translateX(1700px); }
+}
+
+#buffalo-head { transform-box: fill-box; transform-origin: 20% 60%; animation: graze 7.9s ease-in-out infinite; }
 @keyframes graze { 0%, 62%, 100% { rotate: 0deg; } 78% { rotate: 15deg; } }
-#buffalo-tail { transform-box: fill-box; transform-origin: 100% 0; animation: tail-swish 2.4s ease-in-out infinite; }
+#buffalo-tail { transform-box: fill-box; transform-origin: 100% 0; animation: tail-swish 2.53s ease-in-out infinite; }
 @keyframes tail-swish { 0%, 100% { rotate: -12deg; } 50% { rotate: 12deg; } }
 
-.goat { transform-box: fill-box; transform-origin: 50% 100%; animation: goat-bob 3.1s ease-in-out infinite; }
+.goat { transform-box: fill-box; transform-origin: 50% 100%; animation: goat-bob 3.29s ease-in-out infinite; }
 @keyframes goat-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-2deg); } }
 
-.grass { transform-box: fill-box; transform-origin: 50% 100%; animation: flower-sway 3.4s ease-in-out infinite; }
+/* .grass shares the wind rule with .flower above — no separate sway here,
+   or it would override the layered gust/flutter pair. */
 
 /* The kite flyer leans as his kite pulls. Rotating the rig about his hand
    keeps the string attached while the kite roams. */
 #flown-kite {
   transform-box: fill-box;
   transform-origin: 0% 100%;   /* his raised hand, bottom-left of the rig */
-  animation: kite-pull 7s ease-in-out infinite;
+  animation: kite-pull 8.3s ease-in-out infinite;
 }
 @keyframes kite-pull {
   0%, 100% { rotate: -2.6deg; }
   50%      { rotate: 2.8deg; }
 }
-#kid-kite { transform-box: fill-box; transform-origin: 50% 100%; animation: flyer-lean 7s ease-in-out infinite; }
+#kid-kite { transform-box: fill-box; transform-origin: 50% 100%; animation: flyer-lean 8.3s ease-in-out infinite; }
 @keyframes flyer-lean {
   0%, 100% { transform: rotate(-2deg); }
   50%      { transform: rotate(2deg); }
 }
 body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
 
-.wave-arm { transform-box: fill-box; transform-origin: 0 100%; animation: wave 1.4s ease-in-out infinite; }
+.wave-arm { transform-box: fill-box; transform-origin: 0 100%; animation: wave 1.47s ease-in-out infinite; }
 @keyframes wave { 0%, 100% { rotate: -14deg; } 50% { rotate: 16deg; } }
 
 /* ── Falling marigold petals ── */
@@ -671,4 +723,48 @@ body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
   #volume { display: none; }
   #drawer { bottom: 150px; }
   #tv { left: 12px; bottom: 150px; }
+}
+
+/* ── Micro-life ──
+   Long pauses with a very short close: a blink is ~120ms in a ~6s cycle,
+   so it registers as alive without ever drawing attention. */
+.blink {
+  transform-box: fill-box; transform-origin: center;
+  animation: blink 6.1s steps(1, end) infinite;
+}
+@keyframes blink {
+  0%, 96%, 100% { transform: scaleY(1); }
+  97.5%         { transform: scaleY(0.08); }
+}
+.breathe {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: breathe 4.3s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1)     scaleX(1); }
+  50%      { transform: scaleY(1.035) scaleX(0.99); }
+}
+
+/* ── Light grading ──
+   A warm wash plus a soft vignette. Flat vector colour reads as clip-art;
+   uneven light is most of what makes it read as a painting. */
+#scene::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 82% 12%, rgba(255, 226, 150, 0.28), transparent 55%),
+    radial-gradient(130% 110% at 50% 100%, transparent 55%, rgba(61, 43, 31, 0.3));
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+#scene::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(90% 60% at 84% 14%, rgba(255, 240, 190, 0.4), transparent 60%);
+  mix-blend-mode: screen;
+  animation: daylight 23.7s ease-in-out infinite;
+}
+@keyframes daylight {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 0.9; }
 }
