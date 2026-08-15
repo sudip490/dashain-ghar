@@ -849,3 +849,62 @@ body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
   opacity: 1;
   transform: none;
 }
+
+/* ── Animals ──
+   Four two-segment legs each, so they can take weight rather than stand on
+   rigid posts. The pairs are offset in time: an animal that shifts all four
+   legs at once reads as a toy being jiggled. */
+.an-hip-a, .an-hip-b, .an-hip-c, .an-hip-d,
+.an-knee-a, .an-knee-b, .an-knee-c, .an-knee-d {
+  animation-duration: 6.7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.an-hip-a, .an-knee-c { animation-name: hoof-shift-a; }
+.an-hip-b, .an-knee-d { animation-name: hoof-shift-b; animation-delay: -1.9s; }
+.an-hip-c { animation-name: hoof-shift-b; animation-delay: -3.4s; }
+.an-hip-d { animation-name: hoof-shift-a; animation-delay: -0.8s; }
+.an-knee-a { animation-name: hoof-shift-b; animation-delay: -2.6s; }
+.an-knee-b { animation-name: hoof-shift-a; animation-delay: -4.1s; }
+@keyframes hoof-shift-a { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 2.2deg; } }
+@keyframes hoof-shift-b { 0%, 100% { rotate: 2deg; }    50% { rotate: -1.4deg; } }
+
+.an-body {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: beast-breathe 5.1s ease-in-out infinite;
+}
+@keyframes beast-breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50%      { transform: scaleY(1.028) scaleX(0.995); }
+}
+/* Ears flick — a quick twitch on a long timer, like the blink. */
+.an-ear { animation: ear-flick 8.3s ease-in-out infinite; }
+@keyframes ear-flick {
+  0%, 88%, 100% { rotate: 0deg; }
+  92%           { rotate: -22deg; }
+  96%           { rotate: 6deg; }
+}
+
+/* Goats: heads down grazing most of the time, up to look around. */
+.goat-head { animation: graze-dip 9.7s ease-in-out infinite; }
+@keyframes graze-dip {
+  0%, 22%   { rotate: 26deg; }
+  40%, 62%  { rotate: 2deg; }
+  80%, 100% { rotate: 26deg; }
+}
+.goat-tail { animation: goat-tail 2.9s ease-in-out infinite; }
+@keyframes goat-tail { 0%, 100% { rotate: -14deg; } 50% { rotate: 16deg; } }
+[class*="an-hip-g"], [class*="an-knee-g"] {
+  animation: hoof-shift-a 7.3s ease-in-out infinite;
+}
+[class*="an-hip-g1b"], [class*="an-knee-g1c"] { animation-delay: -2.2s; }
+[class*="an-hip-g2a"], [class*="an-knee-g2d"] { animation-delay: -4.6s; }
+
+/* Birds rise and fall as they cross, instead of tracking a ruler. The
+   independent `translate` property composes with fly-across's transform. */
+.flock { animation: fly-across 41s linear infinite, flock-rise 9.4s ease-in-out infinite; }
+.flock-b { animation-duration: 59s, 12.7s; }
+@keyframes flock-rise {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -26px; }
+}
