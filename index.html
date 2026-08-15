@@ -725,6 +725,11 @@
   <!-- film grain -->
   <div id="grain" aria-hidden="true"></div>
 
+  <!-- Vercel Web Analytics. The @vercel/analytics package is for bundled
+       React/Next apps; a plain static site loads this endpoint directly,
+       which Vercel serves from the same origin at deploy time. -->
+  <script defer src="/_vercel/insights/script.js"></script>
+
   <script src="playlist.js"></script>
   <script src="app.js"></script>
 </body>
