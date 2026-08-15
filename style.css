@@ -377,16 +377,6 @@ body.playing .flower, body.playing .grass {
   22%      { opacity: 0; transform: scaleX(0.5); }
 }
 
-/* Sun shafts breathe slowly and independently. */
-.shaft {
-  transform-box: fill-box; transform-origin: 50% 0;
-  animation: shaft-breathe 13.1s ease-in-out infinite;
-}
-@keyframes shaft-breathe {
-  0%, 100% { opacity: 0.25; transform: scaleX(0.92); }
-  50%      { opacity: 0.7;  transform: scaleX(1.08); }
-}
-
 /* Cloud shadows crawl the hillside, slower than the clouds themselves
    because they're cast further away. */
 .cshadow { animation: shadow-crawl 96s linear infinite; }
@@ -824,15 +814,15 @@ body.playing #kid-kite .kid { animation-duration: 3.4s, 4.4s; }
   content: ""; position: absolute; inset: 0; z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(120% 85% at 82% 12%, rgba(255, 226, 150, 0.28), transparent 55%),
-    radial-gradient(130% 110% at 50% 100%, transparent 55%, rgba(61, 43, 31, 0.3));
+    radial-gradient(120% 85% at 72% 44%, rgba(255, 150, 70, 0.34), transparent 55%),
+    radial-gradient(130% 110% at 50% 100%, transparent 52%, rgba(35, 22, 52, 0.44));
   mix-blend-mode: multiply;
   opacity: 0.85;
 }
 #scene::before {
   content: ""; position: absolute; inset: 0; z-index: 1;
   pointer-events: none;
-  background: radial-gradient(90% 60% at 84% 14%, rgba(255, 240, 190, 0.4), transparent 60%);
+  background: radial-gradient(85% 60% at 72% 44%, rgba(255, 170, 90, 0.5), transparent 62%);
   mix-blend-mode: screen;
   animation: daylight 23.7s ease-in-out infinite;
 }
@@ -975,4 +965,55 @@ body.rive-on #swing { cursor: default; }
   0%, 100% { transform: rotate(-0.5deg) skewX(0deg); }
   38%      { transform: rotate(1.5deg)  skewX(-1.4deg); }
   60%      { transform: rotate(0.9deg)  skewX(-0.7deg); }
+}
+
+/* ── Dusk life ── */
+.star {
+  transform-box: fill-box; transform-origin: center;
+  animation: twinkle 3.1s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50%      { opacity: 0.95; transform: scale(1.15); }
+}
+
+/* A flame gutters: fast, small, never symmetric. */
+.flame {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: gutter 0.83s ease-in-out infinite;
+}
+@keyframes gutter {
+  0%, 100% { transform: scaleY(1)    skewX(0deg); }
+  30%      { transform: scaleY(1.18) skewX(-4deg); }
+  62%      { transform: scaleY(0.86) skewX(3deg); }
+}
+.flame-glow {
+  transform-box: fill-box; transform-origin: center;
+  animation: glow-pulse 2.3s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50%      { opacity: 0.55; transform: scale(1.15); }
+}
+
+/* Fireflies blink on one clock and wander on another, so no two ever
+   repeat the same path-and-pulse together. */
+.fly {
+  animation: fly-blink 5.3s ease-in-out infinite, fly-drift 11.9s ease-in-out infinite;
+}
+@keyframes fly-blink {
+  0%, 100% { opacity: 0; }
+  12%, 26% { opacity: 0.9; }
+  38%      { opacity: 0.1; }
+  55%, 64% { opacity: 0.75; }
+}
+@keyframes fly-drift {
+  0%, 100% { translate: 0 0; }
+  30%      { translate: 26px -18px; }
+  55%      { translate: -12px -30px; }
+  80%      { translate: 14px -8px; }
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .fly { display: none; }
 }
