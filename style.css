@@ -417,12 +417,22 @@ body.playing .flower, body.playing .grass {
   0%, 100% { rotate: -2.6deg; }
   50%      { rotate: 2.8deg; }
 }
-#kid-kite { transform-box: fill-box; transform-origin: 50% 100%; animation: flyer-lean 8.3s ease-in-out infinite; }
-@keyframes flyer-lean {
-  0%, 100% { transform: rotate(-2deg); }
-  50%      { transform: rotate(2deg); }
+/* The lean goes on the inner .kid, never on #kid-kite itself: that group
+   is positioned by transform="translate(650,690)", and a CSS transform
+   replaces the attribute rather than composing with it — which threw the
+   whole child to the scene origin and off screen.
+   It also uses `rotate`, so it layers over .kid's weight-shift transform
+   instead of overwriting that too. */
+#kid-kite .kid {
+  animation-name: weight-shift, flyer-lean;
+  animation-duration: 5.3s, 8.3s;
 }
-body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
+@keyframes flyer-lean {
+  0%, 100% { rotate: -2deg; }
+  50%      { rotate: 2.4deg; }
+}
+body.playing #flown-kite { animation-duration: 4.4s; }
+body.playing #kid-kite .kid { animation-duration: 3.4s, 4.4s; }
 
 /* ── Falling marigold petals ── */
 #petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
