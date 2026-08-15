@@ -344,18 +344,64 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ── Visitor counts ───────────────────────────────────────────────────
-   abacus.jasoncameron.dev: free, keyless, CORS-open, 30 req/10s per IP.
+   Preferred path: /api/presence, backed by Upstash Redis. Every tab
+   heartbeats; the server ages out anyone who stopped, so the count is
+   the real number of people here and falls when they leave.
 
-   Total visits is a plain counter, bumped once per browser session.
+   That endpoint returns 503 until its two env vars are set, so until
+   then — and on any outage — we fall back to the keyless counter below,
+   which can only approximate "opened the page recently". The label
+   changes to match, so the badge never claims more than it knows. */
+const VISITOR_ID = (() => {
+  try {
+    let v = sessionStorage.getItem("dg-vid");
+    if (!v) {
+      v = ([1e7] + -1e3 + -4e3).replace(/[018]/g, (c) =>
+        (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)
+      ).replace(/-/g, "");
+      sessionStorage.setItem("dg-vid", v);
+    }
+    return v;
+  } catch (_) {
+    return "anon" + Math.floor(Math.random() * 1e12).toString(36);
+  }
+})();
 
-   "Online now" has no presence API to lean on, so it's derived: every
-   open tab bumps a counter keyed to the current 5-minute slot, exactly
-   once per slot. That slot's value is therefore the number of tabs that
-   were open during it. We show the larger of the current slot (still
-   filling) and the last completed one, so the number never dips to zero
-   just because a new slot has only just started. Slots are only created
-   when someone is actually here, and abacus drops idle keys after six
-   months, so this doesn't litter. */
+let presenceMode = null; // "live" once /api/presence answers, "recent" otherwise
+
+function setLabels(mode) {
+  if (presenceMode === mode) return;
+  presenceMode = mode;
+  const live = mode === "live";
+  $("live-label").textContent = live ? "online" : "recent";
+  $("live-label2").textContent = live ? "जना अहिले अनलाइन" : "जनाले भर्खरै हेरे";
+  $("live").title = live
+    ? "अहिले साइटमा भएका मान्छे"
+    : "पछिल्लो ५ मिनेटमा साइट खोल्नेहरू";
+}
+
+/* Returns true if the real presence API answered. */
+async function realPresence() {
+  const fresh = !sessionStorage.getItem("dg-counted") ? "1" : "0";
+  const r = await fetch(`/api/presence?id=${VISITOR_ID}&fresh=${fresh}`, {
+    cache: "no-store",
+  });
+  if (!r.ok) return false;
+  const { online, visits } = await r.json();
+  if (fresh === "1") { try { sessionStorage.setItem("dg-counted", "1"); } catch (_) {} }
+  setLabels("live");
+  showLive(online);
+  if (visits) {
+    $("visits").textContent = Number(visits).toLocaleString("en-US");
+  }
+  return true;
+}
+
+/* ── Fallback: keyless counter ──
+   abacus.jasoncameron.dev — free, no account, CORS-open, 30 req/10s.
+   Each tab bumps a counter keyed to the current 5-minute slot exactly
+   once, so the slot's value is how many tabs opened during it. Not
+   presence: nothing is ever removed, so it only counts arrivals. */
 const COUNT_API = "https://abacus.jasoncameron.dev";
 const COUNT_NS = "dashain-ghar";
 const SLOT_MS = 5 * 60 * 1000;
@@ -382,7 +428,7 @@ function showLive(n) {
   $("visit-line").hidden = false;
 }
 
-async function refreshPresence() {
+async function fallbackPresence() {
   const slot = slotNow();
   try {
     // One bump per tab per slot; afterwards just read.
@@ -393,6 +439,7 @@ async function refreshPresence() {
     let prev = 0;
     try { prev = await countCall(`get/${COUNT_NS}/on-${slot - 1}`); } catch (_) {}
 
+    setLabels("recent");
     showLive(Math.max(1, cur || 0, prev || 0));
   } catch (_) {
     // Counter service unreachable — leave the badge hidden rather than
@@ -400,7 +447,7 @@ async function refreshPresence() {
   }
 }
 
-async function countVisit() {
+async function fallbackVisits() {
   try {
     const fresh = !sessionStorage.getItem("dg-counted");
     const total = await countCall(`${fresh ? "hit" : "get"}/${COUNT_NS}/visits`);
@@ -410,12 +457,23 @@ async function countVisit() {
   } catch (_) {}
 }
 
-countVisit();
-refreshPresence();
-setInterval(refreshPresence, 45000);
+/* Real presence beats every 15s so a closed tab ages out inside 40s;
+   the fallback is cheaper to poll slowly. */
+let beatTimer = null;
+async function tick() {
+  let live = false;
+  try { live = await realPresence(); } catch (_) {}
+  if (!live) {
+    await fallbackPresence();
+    if (presenceMode !== "live") await fallbackVisits();
+  }
+  clearTimeout(beatTimer);
+  beatTimer = setTimeout(tick, live ? 15000 : 45000);
+}
+tick();
 // A backgrounded tab stops ticking; catch up the moment it's looked at.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refreshPresence();
+  if (!document.hidden) tick();
 });
 
 /* ── Viral-site chrome: progress bar, scroll reveals, nav ── */
