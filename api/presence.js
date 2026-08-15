@@ -22,7 +22,16 @@ module.exports = async (req, res) => {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
-    return res.status(503).json({ error: "presence-not-configured" });
+    // Report which half is missing — names only, never values — so a typo
+    // or a wrong environment scope is diagnosable without guessing.
+    return res.status(503).json({
+      error: "presence-not-configured",
+      hasUrl: Boolean(url),
+      hasToken: Boolean(token),
+      sawUpstashVars: Object.keys(process.env)
+        .filter((k) => k.includes("UPSTASH"))
+        .sort(),
+    });
   }
 
   const { id = "", fresh } = req.query || {};
