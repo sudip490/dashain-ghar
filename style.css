@@ -964,3 +964,15 @@ body.rive-on #swing { cursor: default; }
     -webkit-backdrop-filter: blur(6px);
   }
 }
+
+/* Trees sway on the same 11.3s valley clock as the grass and the flags,
+   with the canopy lagging the trunk. */
+.tree {
+  transform-box: view-box;
+  animation: tree-sway 11.3s cubic-bezier(0.36, 0, 0.25, 1) infinite;
+}
+@keyframes tree-sway {
+  0%, 100% { transform: rotate(-0.5deg) skewX(0deg); }
+  38%      { transform: rotate(1.5deg)  skewX(-1.4deg); }
+  60%      { transform: rotate(0.9deg)  skewX(-0.7deg); }
+}
