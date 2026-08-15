@@ -37,6 +37,7 @@ function onPlayerState(e) {
   $("np-disc").classList.toggle("spin", playing);
   document.getElementById("swing").classList.toggle("swinging", playing);
   document.body.classList.toggle("playing", playing);
+  if (typeof riveSetFlag === "function") riveSetFlag("isPlaying", playing);
 
   if (playing && !progressTimer) progressTimer = setInterval(updateProgress, 500);
   if (!playing && progressTimer) { clearInterval(progressTimer); progressTimer = null; }
@@ -176,6 +177,7 @@ const sceneSvg = document.querySelector("#scene svg");
 /* Pivot in screen pixels. Recomputed per gesture because the parallax
    layers, page scroll and viewport all move it. */
 function pivotPoint() {
+  if (typeof riveActive === "function" && riveActive()) return rivePivot();
   const pt = sceneSvg.createSVGPoint();
   pt.x = 0;
   pt.y = 4; // the lashing at the top of the A-frame, in #ping's own space
@@ -194,12 +196,14 @@ function knockRiderOff() {
 
   swingEl.classList.add("empty");
   faller.classList.add("falling");
+  if (typeof riveFire === "function") { riveFire("knock"); riveSetFlag("isFalling", true); }
   toast("अँ! खस्यो 😄");
 
   clearTimeout(fallTimer);
   fallTimer = setTimeout(() => {
     faller.classList.remove("falling");
     swingEl.classList.remove("empty");
+    if (typeof riveSetFlag === "function") riveSetFlag("isFalling", false);
   }, FALL_MS);
 }
 const riderIsOff = () => $("faller").classList.contains("falling");
@@ -223,6 +227,8 @@ function stepSwing() {
   swingEl.style.rotate = angle.toFixed(2) + "deg";
   // Only kick the legs once it's really moving.
   swingEl.classList.toggle("swinging", !riderIsOff() && Math.abs(angle) > 12);
+  // Same physics drives the Rive artboard when one is present.
+  if (typeof riveSetAngle === "function") riveSetAngle(angle);
 
   if (!riderIsOff() && Math.abs(angle) > FALL_AT) knockRiderOff();
   requestAnimationFrame(stepSwing);
@@ -437,6 +443,7 @@ function showLive(n) {
   $("live").hidden = false;
   $("visit-line").hidden = false;
   buildVillage(n);
+  if (typeof riveSetNumber === "function") riveSetNumber("online", n);
 }
 
 /* Raise the two base houses immediately, rather than leaving the hillside

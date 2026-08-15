@@ -83,3 +83,46 @@ which sits far inside Upstash's free tier for a site this size.
   the whole hook.
 - Tag it like the Indian trend did: a one-line story ("यो वर्ष घर जान
   नपाउनेहरूका लागि") beats a feature list.
+
+## Upgrading the ping to Rive (optional)
+
+The scene is hand-written SVG animated with CSS. That has a ceiling: the
+characters are built from primitives typed in by hand, so they read as
+simple illustration however well they're timed. [Rive](https://rive.app)
+is the way past it — real bones, mesh deformation, GPU rendering, and a
+state machine that can be driven by the page.
+
+The site is already wired for it. `rive-scene.js` checks for `/scene.riv`
+on load; if the file isn't there it does nothing at all and the SVG scene
+stays exactly as it is, so the runtime is never downloaded for nothing.
+Drop a `scene.riv` in this folder and it takes over the swing.
+
+### What the .riv has to contain
+
+| Thing | Name |
+|---|---|
+| Artboard | `Ping` |
+| State machine | `PingMachine` |
+
+Bound properties on the default view model (Data Binding panel):
+
+| Property | Type | Driven by |
+|---|---|---|
+| `swingAngle` | number | degrees from vertical, −80…80, written every frame from the pendulum |
+| `isFalling` | boolean | true while the child is off the swing |
+| `isPlaying` | boolean | true while a song is playing |
+| `online` | number | how many people are on the site |
+| `knock` | trigger | fires the instant he loses his grip |
+
+Lay the artboard out so the swing's pivot sits at **27% across, 41% down**
+— that keeps it where the SVG ping hangs, so the drag maths still lines
+up. Adjust `PIVOT` in `rive-scene.js` if you place it elsewhere.
+
+The physics stays in `app.js`. Rive is only asked to *draw* the pose for a
+given angle, which keeps the feel of the drag identical and means the
+falling/walking sequence can be a state in `PingMachine` instead of
+keyframes.
+
+Current Rive drives animation through view-model properties rather than
+the older state-machine inputs; `rive-scene.js` tries data binding first
+and falls back to `stateMachineInputs` if the file was authored that way.
