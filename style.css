@@ -165,11 +165,48 @@ body {
 
 /* the kid leans into the swing while music plays */
 #rider { transform-box: fill-box; transform-origin: 50% 20%; cursor: pointer; }
-#swing.swinging #rider { animation: rider-kick 2.6s ease-in-out infinite; }
-@keyframes rider-kick {
-  0%, 100% { transform: rotate(7deg); }
-  50%      { transform: rotate(-7deg); }
+/* Pumping a swing is legs-then-lean, not a rigid body tilt: the knees
+   snap out at the front of the arc and tuck at the back. */
+#swing.swinging #rider { animation: rider-lean 2.6s ease-in-out infinite; }
+@keyframes rider-lean {
+  0%, 100% { transform: rotate(9deg); }
+  50%      { transform: rotate(-8deg); }
 }
+#swing.swinging .k-leg-l, #swing.swinging .k-leg-r,
+#swing.swinging .k-shin-l, #swing.swinging .k-shin-r,
+#swing.swinging .k-head {
+  animation-duration: 2.6s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  animation-iteration-count: infinite;
+}
+#swing.swinging .k-leg-l  { animation-name: pump-hip; }
+#swing.swinging .k-leg-r  { animation-name: pump-hip; animation-delay: -0.07s; }
+#swing.swinging .k-shin-l { animation-name: pump-knee; }
+#swing.swinging .k-shin-r { animation-name: pump-knee; animation-delay: -0.07s; }
+#swing.swinging .k-head   { animation-name: head-lag; }
+@keyframes pump-hip  { 0%, 100% { rotate: -26deg; } 50% { rotate: 16deg; } }
+@keyframes pump-knee { 0%, 100% { rotate: 2deg; }   50% { rotate: -38deg; } }
+/* The head lags a beat behind the torso — follow-through. */
+@keyframes head-lag  { 0%, 100% { rotate: -7deg; }  55% { rotate: 6deg; } }
+
+/* Hair trails whatever the head just did. */
+.k-hair { animation: hair-trail 2.9s ease-in-out infinite; }
+@keyframes hair-trail { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+
+/* Idle: the standing kids shift their weight rather than stand frozen. */
+#kid-kite .kid, #kid-watch .kid {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: weight-shift 5.3s ease-in-out infinite;
+}
+#kid-watch .kid { animation-duration: 6.1s; animation-delay: -2s; }
+@keyframes weight-shift {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50%      { transform: rotate(1.2deg)  translateY(-1.5px); }
+}
+/* The waving arm: shoulder holds it up, the forearm does the waving. */
+.k-wave-up { rotate: 6deg; }
+.k-wave-fore { animation: wave-fore 1.47s ease-in-out infinite; }
+@keyframes wave-fore { 0%, 100% { rotate: -20deg; } 50% { rotate: 22deg; } }
 
 /* ── Swing him too hard: he falls off, walks back, climbs on ── */
 #swing.empty #rider { opacity: 0; }
@@ -198,21 +235,49 @@ body {
   100% { transform: translate(0, 0)        rotate(0deg); }
 }
 
-/* Limbs swing only during the walk leg of that timeline (2.2s in, for
-   2.2s), pivoting at the hip and shoulder. */
-#faller.falling .f-leg-l, #faller.falling .f-leg-r,
-#faller.falling .f-arm-l, #faller.falling .f-arm-r {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation-duration: 0.44s;
+/* ── Joints ──
+   Every limb pivots about the top-centre of its own bounding box, which is
+   exactly where its joint sits: shoulder, elbow, hip, knee. Because the
+   shin group is nested inside the thigh group, rotating the thigh carries
+   the shin with it and the knee bends on top of that. */
+/* Pivots are stamped inline per joint (transform-box:view-box plus the
+   joint's own coordinates) because `50% 0` of a bounding box is only the
+   joint for a perfectly vertical limb — angle the limb and it drifts. */
+
+/* Walk: hips swing, and each knee folds through its own swing phase. A
+   knee that never bends is what made the old walk read as a puppet — a
+   real leg cannot stay straight while it passes under the body. */
+#faller.falling .k-leg-l, #faller.falling .k-leg-r,
+#faller.falling .k-shin-l, #faller.falling .k-shin-r,
+#faller.falling .k-arm-l, #faller.falling .k-arm-r,
+#faller.falling .k-fore-l, #faller.falling .k-fore-r {
+  animation-duration: 0.62s;
   animation-timing-function: ease-in-out;
   animation-delay: 2.2s;
-  animation-iteration-count: 5;
+  animation-iteration-count: 4;
 }
-#faller.falling .f-leg-l, #faller.falling .f-arm-r { animation-name: stride-a; }
-#faller.falling .f-leg-r, #faller.falling .f-arm-l { animation-name: stride-b; }
-@keyframes stride-a { 0%, 100% { rotate: 24deg; }  50% { rotate: -24deg; } }
-@keyframes stride-b { 0%, 100% { rotate: -24deg; } 50% { rotate: 24deg; } }
+#faller.falling .k-leg-l  { animation-name: hip-a; }
+#faller.falling .k-leg-r  { animation-name: hip-b; }
+#faller.falling .k-shin-l { animation-name: knee-a; }
+#faller.falling .k-shin-r { animation-name: knee-b; }
+#faller.falling .k-arm-r  { animation-name: hip-a; }
+#faller.falling .k-arm-l  { animation-name: hip-b; }
+#faller.falling .k-fore-r { animation-name: elbow-a; }
+#faller.falling .k-fore-l { animation-name: elbow-b; }
+/* Whole body rises and falls twice per stride, on the push-off. */
+#faller.falling .kid {
+  animation: walk-bob 0.31s ease-in-out 2.2s 8;
+  transform-box: fill-box; transform-origin: 50% 100%;
+}
+
+@keyframes hip-a   { 0%, 100% { rotate: 27deg; }  50% { rotate: -22deg; } }
+@keyframes hip-b   { 0%, 100% { rotate: -22deg; } 50% { rotate: 27deg; } }
+/* Knees only fold backwards, and most of the fold happens mid-swing. */
+@keyframes knee-a  { 0% { rotate: -3deg; } 30% { rotate: -46deg; } 55% { rotate: -12deg; } 100% { rotate: -3deg; } }
+@keyframes knee-b  { 0% { rotate: -12deg; } 20% { rotate: -4deg; } 70% { rotate: -46deg; } 100% { rotate: -12deg; } }
+@keyframes elbow-a { 0%, 100% { rotate: -18deg; } 50% { rotate: -42deg; } }
+@keyframes elbow-b { 0%, 100% { rotate: -42deg; } 50% { rotate: -18deg; } }
+@keyframes walk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
 
 /* ── Sun ── */
 .sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-pulse 7.3s ease-in-out infinite; }
@@ -359,8 +424,7 @@ body.playing .flower, body.playing .grass {
 }
 body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
 
-.wave-arm { transform-box: fill-box; transform-origin: 0 100%; animation: wave 1.47s ease-in-out infinite; }
-@keyframes wave { 0%, 100% { rotate: -14deg; } 50% { rotate: 16deg; } }
+ 50% { rotate: 16deg; } }
 
 /* ── Falling marigold petals ── */
 #petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
