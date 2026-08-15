@@ -101,6 +101,7 @@
       <a href="#songs">गीतहरू</a>
       <a href="#about">दशैं भनेको</a>
       <a href="#days">कति बाँकी?</a>
+      <a href="#wishes">शुभकामना</a>
     </div>
     <span id="live" class="live" hidden>
       <i class="live-dot" aria-hidden="true"></i><b id="live-n">–</b>&nbsp;<span id="live-label">online</span>
@@ -447,6 +448,7 @@
     </svg>
   </div>
 
+    <div id="wish-sky" aria-hidden="true"></div>
     <div class="hero-inner">
       <h1 class="display"><span class="fill">दशैं</span><br/><span class="outline">घर</span></h1>
       <p class="tagline">मामाघरको त्यो दशैं, फेरि एकपटक।</p>
@@ -511,6 +513,21 @@
       <span id="big-days-label">दिन</span>
     </div>
     <p class="dates-line reveal">यस वर्ष (२०८३): घटस्थापना — <strong>Oct 11</strong> · फूलपाती — <strong>Oct 17</strong> · विजयादशमी (टीका) — <strong>Oct 21, 2026</strong> · दशैं सकिने — Oct 25</p>
+  </section>
+
+  <!-- ══════════════ WISHES ══════════════ -->
+  <section id="wishes" class="page-sec">
+    <header class="sec-head reveal">
+      <span class="sec-num">04</span>
+      <h2>शुभकामना</h2>
+      <p>आफ्नो शुभकामना लेख्नुहोस् — आकाशमा चङ्गा भएर उड्छ, सबैले देख्छन्।</p>
+    </header>
+    <form id="wish-form" class="reveal" autocomplete="off">
+      <input id="wish-name" maxlength="24" placeholder="नाम (नलेखे पनि हुन्छ)" />
+      <input id="wish-text" maxlength="80" placeholder="तपाईंको शुभकामना…" required />
+      <button type="submit">उडाउनुस् 🪁</button>
+    </form>
+    <ul id="wish-list" class="reveal"></ul>
   </section>
 
   <!-- ══════════════ FOOTER ══════════════ -->

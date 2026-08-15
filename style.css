@@ -1080,3 +1080,62 @@ body[data-sky="night"] #scene::after {
 body[data-sky="night"] #scene::before {
   background: radial-gradient(70% 50% at 14% 12%, rgba(210, 222, 255, 0.22), transparent 60%);
 }
+
+/* ── Wish wall ── */
+#wish-sky {
+  position: absolute; inset: 0; z-index: 2;
+  overflow: hidden; pointer-events: none;
+}
+.wish-float {
+  position: absolute; left: 100%;
+  display: flex; align-items: center; gap: 7px;
+  max-width: 340px;
+  background: rgba(20, 16, 38, 0.55);
+  color: var(--cream);
+  border: 1px solid rgba(255, 226, 184, 0.25);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  backdrop-filter: blur(4px);
+  animation: wish-fly var(--dur, 26s) linear forwards;
+}
+.wish-float small { opacity: 0.65; font-weight: 400; }
+@keyframes wish-fly {
+  to { transform: translateX(calc(-100vw - 100%)); }
+}
+
+#wish-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+#wish-form input {
+  font-family: inherit; font-size: 1rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid rgba(124, 74, 45, 0.3);
+  border-radius: 12px; padding: 11px 16px;
+  color: var(--ink); min-width: 0;
+}
+#wish-form input:focus { outline: none; border-color: var(--marigold); }
+#wish-name { flex: 1 1 150px; }
+#wish-text { flex: 3 1 280px; }
+#wish-form button {
+  font-family: inherit; font-size: 1rem; font-weight: 700;
+  background: var(--tika); color: #fff;
+  border: none; border-radius: 12px; padding: 11px 22px; cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
+}
+#wish-form button:hover { background: #991b1b; transform: translateY(-1px); }
+#wish-form button:disabled { opacity: 0.55; cursor: wait; }
+
+#wish-list { list-style: none; display: grid; gap: 8px; }
+#wish-list li {
+  display: flex; gap: 10px; align-items: baseline;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(124, 74, 45, 0.18);
+  border-radius: 12px; padding: 9px 14px;
+}
+#wish-list .w-kite { flex: none; }
+#wish-list .w-text { font-weight: 600; }
+#wish-list .w-name { margin-left: auto; font-size: 0.8rem; opacity: 0.6; white-space: nowrap; }
+
+@media (pointer: coarse), (max-width: 720px) {
+  .wish-float { font-size: 0.78rem; max-width: 240px; }
+}

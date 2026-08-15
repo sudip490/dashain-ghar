@@ -509,6 +509,115 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) tick();
 });
 
+/* ── Wish wall ────────────────────────────────────────────────────────
+   Wishes live in Redis behind /api/wishes. They render twice: as a list
+   in the section, and as kites drifting across the hero. Everything goes
+   through textContent — a wish is data, never markup. */
+let WISHES = [];
+let wishCursor = 0;
+let wishTimer = null;
+
+function renderWishList() {
+  const ul = $("wish-list");
+  ul.innerHTML = "";
+  for (const w of WISHES.slice(0, 12)) {
+    const li = document.createElement("li");
+    const kite = document.createElement("span");
+    kite.className = "w-kite";
+    kite.textContent = "🪁";
+    const text = document.createElement("span");
+    text.className = "w-text";
+    text.textContent = w.t;
+    li.append(kite, text);
+    if (w.n) {
+      const name = document.createElement("span");
+      name.className = "w-name";
+      name.textContent = "— " + w.n;
+      li.append(name);
+    }
+    ul.appendChild(li);
+  }
+}
+
+function floatWish(w) {
+  const sky = $("wish-sky");
+  if (!sky || document.hidden) return;
+  const el = document.createElement("div");
+  el.className = "wish-float";
+  el.style.top = 6 + Math.random() * 38 + "%";
+  el.style.setProperty("--dur", (22 + Math.random() * 12).toFixed(1) + "s");
+  const kite = document.createElement("span");
+  kite.textContent = "🪁";
+  const text = document.createElement("span");
+  text.textContent = w.t;
+  el.append(kite, text);
+  if (w.n) {
+    const name = document.createElement("small");
+    name.textContent = "— " + w.n;
+    el.append(name);
+  }
+  el.addEventListener("animationend", () => el.remove());
+  sky.appendChild(el);
+}
+
+function startWishSky() {
+  clearInterval(wishTimer);
+  if (!WISHES.length || reduceMotion) return;
+  const every = matchMedia("(pointer: coarse)").matches ? 12000 : 7000;
+  wishTimer = setInterval(() => {
+    if ($("wish-sky").childElementCount >= 3) return;
+    floatWish(WISHES[wishCursor % WISHES.length]);
+    wishCursor++;
+  }, every);
+  floatWish(WISHES[0]);
+  wishCursor = 1;
+}
+
+async function loadWishes() {
+  try {
+    const r = await fetch("/api/wishes");
+    if (!r.ok) throw new Error(r.status);
+    WISHES = (await r.json()).wishes || [];
+    renderWishList();
+    startWishSky();
+  } catch (_) {
+    // No Redis (or offline): hide the section and its nav link quietly.
+    $("wishes").style.display = "none";
+    document.querySelector('a[href="#wishes"]').style.display = "none";
+  }
+}
+
+$("wish-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  const text = $("wish-text").value.trim();
+  const name = $("wish-name").value.trim();
+  if (text.length < 2) return;
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/wishes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, name }),
+    });
+    if (r.status === 429) { toast("बिस्तारै! एकछिनमा फेरि 🙂"); return; }
+    if (!r.ok) { toast("पठाउन सकिएन — फेरि प्रयास गर्नुहोस्"); return; }
+    $("wish-text").value = "";
+    const mine = { n: name, t: text };
+    WISHES.unshift(mine);
+    renderWishList();
+    floatWish(mine);
+    toast("तपाईंको शुभकामना आकाशमा! 🪁");
+  } catch (_) {
+    toast("पठाउन सकिएन — फेरि प्रयास गर्नुहोस्");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+loadWishes();
+setInterval(() => { if (!document.hidden) loadWishes(); }, 120000);
+
 /* ── Viral-site chrome: progress bar, scroll reveals, nav ── */
 addEventListener("scroll", () => {
   const h = document.documentElement;
