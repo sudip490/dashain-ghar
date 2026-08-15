@@ -420,13 +420,28 @@ async function countCall(path) {
   return (await r.json()).value;
 }
 
+const HOUSES = [...document.querySelectorAll(".village-house")];
+
+/* One house per person watching. Two always stand, so an empty village is
+   never a sad one. */
+function buildVillage(online) {
+  for (const h of HOUSES) {
+    h.classList.toggle("built", online >= Number(h.dataset.at));
+  }
+}
+
 function showLive(n) {
   const txt = String(n);
   $("live-n").textContent = txt;
   $("live-n2").textContent = txt;
   $("live").hidden = false;
   $("visit-line").hidden = false;
+  buildVillage(n);
 }
+
+/* Raise the two base houses immediately, rather than leaving the hillside
+   bare until the first count lands. */
+buildVillage(1);
 
 async function fallbackPresence() {
   const slot = slotNow();

@@ -424,8 +424,6 @@ body.playing .flower, body.playing .grass {
 }
 body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
 
- 50% { rotate: 16deg; } }
-
 /* ── Falling marigold petals ── */
 #petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .petal {
@@ -831,4 +829,23 @@ body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
 @keyframes daylight {
   0%, 100% { opacity: 0.55; }
   50%      { opacity: 0.9; }
+}
+
+/* ── The village grows with the audience ──
+   Two houses and the temple always stand; each extra person online builds
+   another. A transition rather than an animation, so a house can also
+   settle back down when someone leaves.
+
+   The wrapper carries no transform="" of its own — a CSS transform would
+   replace it — so the positioning sits on an inner group. */
+.village-house {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: scale(0.05) translateY(6px);
+  transition: opacity 0.45s ease, transform 0.8s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+.village-house.built {
+  opacity: 1;
+  transform: none;
 }
