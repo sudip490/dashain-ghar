@@ -1034,3 +1034,49 @@ body.rive-on #swing { cursor: default; }
 .viz-kite.flying { opacity: 1; animation-play-state: running, running; }
 /* Without motion-path support they would all pile up at the origin. */
 @supports not (offset-path: path("M0,0 L1,1")) { .viz-kite { display: none; } }
+
+/* ── Time-of-day dressing ──
+   sky.js re-stops the gradients; these rules handle what gradients can't:
+   which props exist at that hour, and where the CSS light grade points. */
+body[data-sky="day"] #stars, body[data-sky="dawn"] #stars { display: none; }
+body[data-sky="day"] #moon { display: none; }
+body[data-sky="day"] #flies, body[data-sky="dawn"] #flies { display: none; }
+body[data-sky="day"] .flame, body[data-sky="day"] .flame-glow,
+body[data-sky="dawn"] .flame, body[data-sky="dawn"] .flame-glow { display: none; }
+body[data-sky="night"] #sun { display: none; }
+body[data-sky="night"] #moon {
+  transform-box: fill-box; transform-origin: center; transform: scale(1.5);
+}
+body[data-sky="night"] .star { animation-duration: 2.3s; }
+/* Clouds read white at noon, blush at dawn, near-invisible at night. */
+body[data-sky="day"] .cloud { fill: #ffffff; }
+body[data-sky="dawn"] .cloud { fill: #ffe2d0; }
+body[data-sky="night"] .cloud { fill: #3a4468; }
+/* The horizon glow band only makes sense with the sun near the horizon. */
+body[data-sky="day"] #sun > ellipse { display: none; }
+body[data-sky="night"] #cloud-shadows, body[data-sky="dusk"] #cloud-shadows { opacity: 0.4; }
+/* The grade follows the light source. */
+body[data-sky="day"] #scene::after {
+  background:
+    radial-gradient(120% 85% at 82% 12%, rgba(255, 226, 150, 0.24), transparent 55%),
+    radial-gradient(130% 110% at 50% 100%, transparent 55%, rgba(61, 43, 31, 0.26));
+}
+body[data-sky="day"] #scene::before {
+  background: radial-gradient(90% 60% at 84% 14%, rgba(255, 240, 190, 0.38), transparent 60%);
+}
+body[data-sky="dawn"] #scene::after {
+  background:
+    radial-gradient(120% 85% at 22% 40%, rgba(255, 190, 130, 0.3), transparent 55%),
+    radial-gradient(130% 110% at 50% 100%, transparent 55%, rgba(70, 50, 80, 0.3));
+}
+body[data-sky="dawn"] #scene::before {
+  background: radial-gradient(85% 60% at 22% 44%, rgba(255, 210, 150, 0.45), transparent 62%);
+}
+body[data-sky="night"] #scene::after {
+  background:
+    radial-gradient(90% 70% at 14% 12%, rgba(200, 214, 255, 0.14), transparent 55%),
+    radial-gradient(130% 110% at 50% 100%, transparent 45%, rgba(8, 10, 26, 0.55));
+}
+body[data-sky="night"] #scene::before {
+  background: radial-gradient(70% 50% at 14% 12%, rgba(210, 222, 255, 0.22), transparent 60%);
+}
