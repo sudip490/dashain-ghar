@@ -343,6 +343,78 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* ── Visitor counts ───────────────────────────────────────────────────
+   abacus.jasoncameron.dev: free, keyless, CORS-open, 30 req/10s per IP.
+
+   Total visits is a plain counter, bumped once per browser session.
+
+   "Online now" has no presence API to lean on, so it's derived: every
+   open tab bumps a counter keyed to the current 5-minute slot, exactly
+   once per slot. That slot's value is therefore the number of tabs that
+   were open during it. We show the larger of the current slot (still
+   filling) and the last completed one, so the number never dips to zero
+   just because a new slot has only just started. Slots are only created
+   when someone is actually here, and abacus drops idle keys after six
+   months, so this doesn't litter. */
+const COUNT_API = "https://abacus.jasoncameron.dev";
+const COUNT_NS = "dashain-ghar";
+const SLOT_MS = 5 * 60 * 1000;
+const slotNow = () => Math.floor(Date.now() / SLOT_MS);
+
+let lastPinged = null;
+
+async function countCall(path) {
+  const r = await fetch(`${COUNT_API}/${path}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).value;
+}
+
+function showLive(n) {
+  const txt = String(n);
+  $("live-n").textContent = txt;
+  $("live-n2").textContent = txt;
+  $("live").hidden = false;
+  $("visit-line").hidden = false;
+}
+
+async function refreshPresence() {
+  const slot = slotNow();
+  try {
+    // One bump per tab per slot; afterwards just read.
+    const cur =
+      lastPinged === slot
+        ? await countCall(`get/${COUNT_NS}/on-${slot}`)
+        : await countCall(`hit/${COUNT_NS}/on-${slot}`);
+    lastPinged = slot;
+
+    let prev = 0;
+    try { prev = await countCall(`get/${COUNT_NS}/on-${slot - 1}`); } catch (_) {}
+
+    showLive(Math.max(1, cur || 0, prev || 0));
+  } catch (_) {
+    // Counter service unreachable — leave the badge hidden rather than
+    // showing a broken dash.
+  }
+}
+
+async function countVisit() {
+  try {
+    const fresh = !sessionStorage.getItem("dg-counted");
+    const total = await countCall(`${fresh ? "hit" : "get"}/${COUNT_NS}/visits`);
+    if (fresh) sessionStorage.setItem("dg-counted", "1");
+    $("visits").textContent = total.toLocaleString("en-US");
+    $("visit-line").hidden = false;
+  } catch (_) {}
+}
+
+countVisit();
+refreshPresence();
+setInterval(refreshPresence, 45000);
+// A backgrounded tab stops ticking; catch up the moment it's looked at.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshPresence();
+});
+
 /* ── Viral-site chrome: progress bar, scroll reveals, nav ── */
 addEventListener("scroll", () => {
   const h = document.documentElement;
