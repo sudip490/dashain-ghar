@@ -54,11 +54,6 @@ module.exports = async (req, res) => {
 
     if (req.method === "POST") {
       const body = req.body || {};
-      // temporary: clear test data, removed in the next commit
-      if (body.reset === "7c6a87754e3333185d2b66d72c383e3944550956b1766321") {
-        await redis([["DEL", KEY]]);
-        return res.status(200).json({ ok: true, cleared: true });
-      }
       const text = clean(body.text, 80);
       const name = body.name ? clean(body.name, 24) : "";
       if (!text || text.length < 2 || (body.name && name === null)) {
