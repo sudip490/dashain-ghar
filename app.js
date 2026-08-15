@@ -544,6 +544,10 @@ if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
   })();
 }
 
+// falling sayapatri petals — denser while music plays, and far thinner on
+// phones, where each petal is another element to composite every frame
+const PETAL_CAP = matchMedia("(pointer: coarse)").matches ? 10 : 42;
+const PETAL_EVERY = matchMedia("(pointer: coarse)").matches ? 1600 : 900;
 // falling sayapatri petals — denser while music plays
 function spawnPetal() {
   const p = document.createElement("div");
@@ -563,10 +567,10 @@ function spawnPetal() {
 if (!reduceMotion) {
   setInterval(() => {
     const burst = document.body.classList.contains("playing") ? 2 : 1;
-    if ($("petals").childElementCount < 42) {
+    if ($("petals").childElementCount < PETAL_CAP) {
       for (let i = 0; i < burst; i++) spawnPetal();
     }
-  }, 900);
+  }, PETAL_EVERY);
 }
 
 /* ── Init ── */

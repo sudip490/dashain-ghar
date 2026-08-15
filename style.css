@@ -930,3 +930,37 @@ body.playing #kid-kite .kid { animation-duration: 3.4s, 4.4s; }
 #rive-canvas[hidden] { display: none; }
 /* With Rive driving the ping, the SVG's own grab cursor would be a lie. */
 body.rive-on #swing { cursor: default; }
+
+/* ── Lite mode for phones ─────────────────────────────────────────────
+   The hero animates ~175 SVG nodes on top of two full-layer Gaussian
+   blurs, a grain layer repainting four times a second, backdrop-filter
+   and a blend-mode wash. That is comfortable on a desktop GPU and
+   punishing on a mid-range phone, so the costly effects come off and the
+   ambient crowd thins. Nothing structural changes — the scene, the
+   swing, the falling child and the growing village all stay. */
+@media (pointer: coarse), (max-width: 720px) {
+  /* Parallax is desktop-only anyway, so this promise just wastes memory. */
+  .plx { will-change: auto; }
+
+  /* Blurring two full-width layers is the single most expensive thing
+     here. CSS beats the SVG presentation attribute. */
+  .plx[filter] { filter: none; }
+
+  /* Full-viewport repaints. */
+  #grain { display: none; }
+  #scene::before { animation: none; opacity: 0.7; }
+
+  /* Smoke from the six distant houses: 18 animated nodes for detail
+     nobody can resolve at this size. The near houses keep theirs. */
+  .plx[data-depth="12"] .smoke { animation: none; }
+
+  /* Flags keep the travelling gust and lose the per-flag flutter,
+     halving the work across 26 elements. */
+  .flag { animation-name: flag-gust; animation-duration: 11.3s; }
+
+  /* Cheaper glass. */
+  #topnav {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
