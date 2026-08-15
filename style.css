@@ -69,6 +69,7 @@ body {
 /* clouds drift */
 .cloud-a { animation: drift 70s linear infinite; }
 .cloud-b { animation: drift 95s linear infinite reverse; }
+.cloud-c { animation: drift 120s linear infinite; animation-delay: -40s; }
 @keyframes drift {
   from { transform: translateX(-220px); }
   to   { transform: translateX(1500px); }
@@ -119,29 +120,69 @@ body {
   100% { transform: translate(1500px, 60px) rotate(20deg) scale(0.85); opacity: 0; }
 }
 
-/* the swing — idle sway, bigger arc while music plays */
+/* The swing is a real pendulum driven frame-by-frame from app.js — no
+   keyframes here, or the JS `rotate` would fight them. Grab it and throw. */
 #swing {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  animation: sway 5s ease-in-out infinite;
+  cursor: grab;
+  touch-action: none;
 }
-#swing.swinging { animation: sway-big 2.6s ease-in-out infinite; }
-@keyframes sway {
-  0%, 100% { transform: rotate(3deg); }
-  50%      { transform: rotate(-3deg); }
-}
-@keyframes sway-big {
-  0%, 100% { transform: rotate(16deg); }
-  50%      { transform: rotate(-16deg); }
-}
+#swing:active { cursor: grabbing; }
+/* The ropes and seat are thin lines; this invisible rect over the kid is
+   what people actually manage to grab. */
+.rider-hit { pointer-events: all; }
 
 /* the kid leans into the swing while music plays */
-#rider { transform-box: fill-box; transform-origin: 50% 20%; }
+#rider { transform-box: fill-box; transform-origin: 50% 20%; cursor: pointer; }
 #swing.swinging #rider { animation: rider-kick 2.6s ease-in-out infinite; }
 @keyframes rider-kick {
   0%, 100% { transform: rotate(7deg); }
   50%      { transform: rotate(-7deg); }
 }
+
+/* ── Swing him too hard: he falls off, walks back, climbs on ── */
+#swing.empty #rider { opacity: 0; }
+
+#faller {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+#faller.falling {
+  opacity: 1;
+  animation: kid-fall 5.4s ease-in-out forwards;
+}
+/* Local y=330 is the foot of the bamboo poles, i.e. the ground. Sitting
+   on the seat is (0,0); +60 puts his feet on that ground standing, and
+   +98 lays him flat on it. */
+@keyframes kid-fall {
+  0%   { transform: translate(0, 0)        rotate(0deg); }
+  8%   { transform: translate(46px, 22px)  rotate(42deg); }
+  17%  { transform: translate(88px, 98px)  rotate(102deg); }
+  30%  { transform: translate(88px, 98px)  rotate(102deg); }
+  41%  { transform: translate(88px, 60px)  rotate(0deg); }
+  81%  { transform: translate(0, 60px)     rotate(0deg); }
+  96%  { transform: translate(0, 0)        rotate(0deg); }
+  100% { transform: translate(0, 0)        rotate(0deg); }
+}
+
+/* Limbs swing only during the walk leg of that timeline (2.2s in, for
+   2.2s), pivoting at the hip and shoulder. */
+#faller.falling .f-leg-l, #faller.falling .f-leg-r,
+#faller.falling .f-arm-l, #faller.falling .f-arm-r {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation-duration: 0.44s;
+  animation-timing-function: ease-in-out;
+  animation-delay: 2.2s;
+  animation-iteration-count: 5;
+}
+#faller.falling .f-leg-l, #faller.falling .f-arm-r { animation-name: stride-a; }
+#faller.falling .f-leg-r, #faller.falling .f-arm-l { animation-name: stride-b; }
+@keyframes stride-a { 0%, 100% { rotate: 24deg; }  50% { rotate: -24deg; } }
+@keyframes stride-b { 0%, 100% { rotate: -24deg; } 50% { rotate: 24deg; } }
 
 /* ── Sun ── */
 .sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-pulse 6s ease-in-out infinite; }
@@ -181,18 +222,63 @@ body {
   100% { transform: translate(16px, -72px) scale(1.7); opacity: 0; }
 }
 
-/* ── Flowers sway in the breeze ── */
+/* ── Flowers sway in the breeze (delays are stamped inline per stem) ── */
 .flower { transform-box: fill-box; transform-origin: 50% 100%; animation: flower-sway 4.2s ease-in-out infinite; }
-#flowers > g:nth-child(2) .flower { animation-delay: 0.6s; }
-#flowers > g:nth-child(3) .flower { animation-delay: 1.4s; }
-#flowers > g:nth-child(4) .flower { animation-delay: 0.9s; }
-#flowers > g:nth-child(5) .flower { animation-delay: 2s; }
-#flowers > g:nth-child(6) .flower { animation-delay: 0.3s; }
 body.playing .flower { animation-duration: 1.9s; }
 @keyframes flower-sway {
   0%, 100% { transform: rotate(-5deg); }
   50%      { transform: rotate(5deg); }
 }
+
+/* ── Village life ── */
+/* Prayer flags: each one snaps on its own inline-stamped delay, so the
+   ripple travels along the rope instead of the whole line flapping. */
+.flag {
+  transform-box: fill-box; transform-origin: 50% 0;
+  animation: flag-flutter 1.7s ease-in-out infinite;
+}
+@keyframes flag-flutter {
+  0%, 100% { transform: skewX(0deg)  scaleX(1); }
+  35%      { transform: skewX(-11deg) scaleX(0.9); }
+  70%      { transform: skewX(9deg)   scaleX(0.96); }
+}
+
+.shimmer { animation: shimmer-slide 3.6s ease-in-out infinite; }
+@keyframes shimmer-slide {
+  0%, 100% { opacity: 0; transform: translateX(0); }
+  50%      { opacity: 0.7; transform: translateX(26px); }
+}
+
+#buffalo-head { transform-box: fill-box; transform-origin: 20% 60%; animation: graze 7s ease-in-out infinite; }
+@keyframes graze { 0%, 62%, 100% { rotate: 0deg; } 78% { rotate: 15deg; } }
+#buffalo-tail { transform-box: fill-box; transform-origin: 100% 0; animation: tail-swish 2.4s ease-in-out infinite; }
+@keyframes tail-swish { 0%, 100% { rotate: -12deg; } 50% { rotate: 12deg; } }
+
+.goat { transform-box: fill-box; transform-origin: 50% 100%; animation: goat-bob 3.1s ease-in-out infinite; }
+@keyframes goat-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+
+.grass { transform-box: fill-box; transform-origin: 50% 100%; animation: flower-sway 3.4s ease-in-out infinite; }
+
+/* The kite flyer leans as his kite pulls. Rotating the rig about his hand
+   keeps the string attached while the kite roams. */
+#flown-kite {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;   /* his raised hand, bottom-left of the rig */
+  animation: kite-pull 7s ease-in-out infinite;
+}
+@keyframes kite-pull {
+  0%, 100% { rotate: -2.6deg; }
+  50%      { rotate: 2.8deg; }
+}
+#kid-kite { transform-box: fill-box; transform-origin: 50% 100%; animation: flyer-lean 7s ease-in-out infinite; }
+@keyframes flyer-lean {
+  0%, 100% { transform: rotate(-2deg); }
+  50%      { transform: rotate(2deg); }
+}
+body.playing #flown-kite, body.playing #kid-kite { animation-duration: 4.4s; }
+
+.wave-arm { transform-box: fill-box; transform-origin: 0 100%; animation: wave 1.4s ease-in-out infinite; }
+@keyframes wave { 0%, 100% { rotate: -14deg; } 50% { rotate: 16deg; } }
 
 /* ── Falling marigold petals ── */
 #petals { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }

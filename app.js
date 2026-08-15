@@ -153,6 +153,118 @@ function launchKite() {
   toast("चङ्गा चेट! 🪁");
 }
 
+/* ── The ping, as an actual pendulum ────────────────────────────────
+   Drag the swing (or tap to push). Gravity and damping do the rest.
+   Push it past FALL_AT degrees and the kid can't hold on — he tumbles
+   off, picks himself up, walks back and climbs on again. */
+const FALL_MS = 5400; // must match the kid-fall animation in style.css
+const FALL_AT = 58;   // degrees of swing the kid can survive
+const GRAVITY = 0.06; // angular pull toward centre, per frame
+const DAMPING = 0.998;
+const MUSIC_DRIVE = 0.004; // songs pump the swing, but only to MUSIC_MAX
+const MUSIC_MAX = 22;
+
+let angle = 4;      // degrees from straight down
+let angVel = 0;     // degrees per frame
+let dragging = false;
+let fallTimer = null;
+
+const swingEl = $("swing");
+const pingEl = $("ping");
+const sceneSvg = document.querySelector("#scene svg");
+
+/* Pivot in screen pixels. Recomputed per gesture because the parallax
+   layers, page scroll and viewport all move it. */
+function pivotPoint() {
+  const pt = sceneSvg.createSVGPoint();
+  pt.x = 0;
+  pt.y = 4; // the lashing at the top of the A-frame, in #ping's own space
+  return pt.matrixTransform(pingEl.getScreenCTM());
+}
+
+function angleToPointer(clientX, clientY, pivot) {
+  // 0deg is straight down, positive is to the right
+  const deg = (Math.atan2(clientX - pivot.x, clientY - pivot.y) * 180) / Math.PI;
+  return Math.max(-82, Math.min(82, deg));
+}
+
+function knockRiderOff() {
+  const faller = $("faller");
+  if (faller.classList.contains("falling")) return; // already mid-tumble
+
+  swingEl.classList.add("empty");
+  faller.classList.add("falling");
+  toast("अँ! खस्यो 😄");
+
+  clearTimeout(fallTimer);
+  fallTimer = setTimeout(() => {
+    faller.classList.remove("falling");
+    swingEl.classList.remove("empty");
+  }, FALL_MS);
+}
+const riderIsOff = () => $("faller").classList.contains("falling");
+
+function stepSwing() {
+  if (!dragging) {
+    angVel += -GRAVITY * Math.sin((angle * Math.PI) / 180);
+    // A song keeps it going at a comfortable height — never enough on its
+    // own to throw him off; that takes a shove from the visitor.
+    if (
+      !riderIsOff() &&
+      document.body.classList.contains("playing") &&
+      Math.abs(angle) < MUSIC_MAX
+    ) {
+      angVel += angVel >= 0 ? MUSIC_DRIVE : -MUSIC_DRIVE;
+    }
+    angVel *= DAMPING;
+    angle += angVel;
+  }
+
+  swingEl.style.rotate = angle.toFixed(2) + "deg";
+  // Only kick the legs once it's really moving.
+  swingEl.classList.toggle("swinging", !riderIsOff() && Math.abs(angle) > 12);
+
+  if (!riderIsOff() && Math.abs(angle) > FALL_AT) knockRiderOff();
+  requestAnimationFrame(stepSwing);
+}
+
+let dragPrev = 0;
+let didDrag = false; // a drag also fires click; don't let it double as a push
+
+swingEl.addEventListener("pointerdown", (e) => {
+  dragging = true;
+  didDrag = false;
+  swingEl.setPointerCapture(e.pointerId);
+  dragPrev = angle = angleToPointer(e.clientX, e.clientY, pivotPoint());
+  angVel = 0;
+  e.preventDefault();
+});
+swingEl.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  angle = angleToPointer(e.clientX, e.clientY, pivotPoint());
+  if (Math.abs(angle - dragPrev) > 0.4) didDrag = true;
+  // Throw speed comes from how fast they dragged, lightly smoothed.
+  angVel = angVel * 0.5 + (angle - dragPrev) * 0.5;
+  dragPrev = angle;
+});
+function endDrag(e) {
+  if (!dragging) return;
+  dragging = false;
+  try { swingEl.releasePointerCapture(e.pointerId); } catch (_) {}
+  // Let go mid-arc and the throw carries him over the limit.
+  if (!riderIsOff() && Math.abs(angle) > FALL_AT) knockRiderOff();
+}
+swingEl.addEventListener("pointerup", endDrag);
+swingEl.addEventListener("pointercancel", endDrag);
+
+/* A plain tap is one push, the way you'd shove a real swing — never enough
+   on its own to unseat him, so touching him is safe. */
+swingEl.addEventListener("click", () => {
+  if (didDrag) { didDrag = false; return; }
+  if (Math.abs(angVel) < 0.05) angVel = 0.9; // dead still — start it off
+  else angVel += angVel > 0 ? 0.75 : -0.75;
+});
+
 /* ── Share ── */
 async function share() {
   const data = { title: "दशैं घर", text: SITE.shareText, url: location.href };
@@ -250,6 +362,10 @@ $("nav-share").onclick = () => share();
 
 /* ── Ambient animation: parallax + petals ── */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The pendulum only runs when motion is welcome; otherwise it hangs still.
+if (reduceMotion) swingEl.style.rotate = "0deg";
+else requestAnimationFrame(stepSwing);
 
 // mouse parallax — each .plx layer drifts by its data-depth, eased with lerp
 if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
