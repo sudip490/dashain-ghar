@@ -361,7 +361,12 @@ const COUNT_NS = "dashain-ghar";
 const SLOT_MS = 5 * 60 * 1000;
 const slotNow = () => Math.floor(Date.now() / SLOT_MS);
 
-let lastPinged = null;
+/* Per-tab and survives reloads — a JS variable here meant every refresh
+   counted as another person. */
+const slotSeen = {
+  get: () => Number(sessionStorage.getItem("dg-slot") || 0),
+  set: (s) => { try { sessionStorage.setItem("dg-slot", String(s)); } catch (_) {} },
+};
 
 async function countCall(path) {
   const r = await fetch(`${COUNT_API}/${path}`, { cache: "no-store" });
@@ -381,11 +386,9 @@ async function refreshPresence() {
   const slot = slotNow();
   try {
     // One bump per tab per slot; afterwards just read.
-    const cur =
-      lastPinged === slot
-        ? await countCall(`get/${COUNT_NS}/on-${slot}`)
-        : await countCall(`hit/${COUNT_NS}/on-${slot}`);
-    lastPinged = slot;
+    const already = slotSeen.get() === slot;
+    const cur = await countCall(`${already ? "get" : "hit"}/${COUNT_NS}/on-${slot}`);
+    slotSeen.set(slot);
 
     let prev = 0;
     try { prev = await countCall(`get/${COUNT_NS}/on-${slot - 1}`); } catch (_) {}
