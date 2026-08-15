@@ -436,6 +436,15 @@ function buildVillage(online) {
   }
 }
 
+const POOL_KITES = [...document.querySelectorAll(".viz-kite")];
+
+/* And one kite overhead for each of them. */
+function buildKites(online) {
+  for (const k of POOL_KITES) {
+    k.classList.toggle("flying", online >= Number(k.dataset.at));
+  }
+}
+
 function showLive(n) {
   const txt = String(n);
   $("live-n").textContent = txt;
@@ -443,12 +452,14 @@ function showLive(n) {
   $("live").hidden = false;
   $("visit-line").hidden = false;
   buildVillage(n);
+  buildKites(n);
   if (typeof riveSetNumber === "function") riveSetNumber("online", n);
 }
 
 /* Raise the two base houses immediately, rather than leaving the hillside
    bare until the first count lands. */
 buildVillage(1);
+buildKites(1);
 
 async function fallbackPresence() {
   const slot = slotNow();

@@ -1017,3 +1017,20 @@ body.rive-on #swing { cursor: default; }
 @media (pointer: coarse), (max-width: 720px) {
   .fly { display: none; }
 }
+
+/* ── One kite per person online ──
+   The pool waits invisible with its animations paused (a hidden kite
+   still costing a composited layer per frame would be pure waste), and
+   each fades up when the live count reaches its data-at. */
+.viz-kite {
+  offset-rotate: 0deg;
+  animation-name: kite-drift, kite-wobble-a;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-play-state: paused, paused;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.viz-kite.flying { opacity: 1; animation-play-state: running, running; }
+/* Without motion-path support they would all pile up at the origin. */
+@supports not (offset-path: path("M0,0 L1,1")) { .viz-kite { display: none; } }
